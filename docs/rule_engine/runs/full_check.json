@@ -1,0 +1,43 @@
+{
+  "exit_code": 1,
+  "by_module": {
+    "ssh": {
+      "SUCCESS": 0,
+      "FAIL": 14,
+      "collector": 1,
+      "parser": 0,
+      "evidence": 0
+    },
+    "users": {
+      "SUCCESS": 2,
+      "FAIL": 4,
+      "collector": 2,
+      "parser": 0,
+      "evidence": 10
+    },
+    "filesystem": {
+      "SUCCESS": 2,
+      "FAIL": 13,
+      "collector": 11,
+      "parser": 0,
+      "evidence": 7
+    },
+    "firewall": {
+      "SUCCESS": 0,
+      "FAIL": 5,
+      "collector": 3,
+      "parser": 0,
+      "evidence": 7
+    },
+    "services": {
+      "SUCCESS": 6,
+      "FAIL": 1,
+      "collector": 6,
+      "parser": 0,
+      "evidence": 24
+    }
+  },
+  "evidence_codes": {
+    "NULL_VALUE": 48
+  }
+}

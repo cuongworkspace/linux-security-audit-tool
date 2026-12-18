@@ -1,0 +1,1249 @@
+benchmark: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0
+reading_guide:
+  field_name: Đường dẫn tương đối từ facts của snapshot.json. Với [*], data_type và example mô tả một phần tử được chiếu. Với data_type = array, example là cả mảng.
+  data_type: Kiểu JSON do Parser ghi. as mặc định bằng data_type. Với SSH, giữ chuỗi của sshd -T. Khi as = integer, Evidence Check chấp nhận số nguyên hoặc chuỗi thập phân
+    ASCII khớp -?[0-9]+, loại trừ boolean.
+  example: Giá trị minh họa do thiết kế hoặc lấy từ ví dụ CIS. Ví dụ của chính sách và review không phải phê duyệt thực tế.
+  constraints: Mỗi cặp toán tử/giá trị trong constraints tương ứng operator/expected của rule. quantifier = all áp dụng cho từng phần tử của đường dẫn [*]. unique xét cả tập.
+  condition_group: Với group phẳng, kết hợp các phép kiểm của tất cả trường theo all/any. Khi có condition_tree, dùng đúng cây đó để biết điều kiện nào thuộc nhánh nào.
+  operator_bits: mode_subset_of coi các bit 1 của mode quan sát là một tập con của mask. bits_all_set yêu cầu có đủ bit của mask. Cả hai dùng số bát phân.
+  operator_ip: is_loopback xét IPv4 127.0.0.0/8, IPv6 ::1 và IP gốc của IPv4-mapped IPv6. Wildcard IPv4/IPv6 là địa chỉ ngoài loopback.
+  evidence: Thiếu trường/hồ sơ review, null, lỗi lệnh, sai kiểu/định dạng/enum hoặc thiếu phạm vi sinh ERROR_EVIDENCE ở nhánh cần dữ liệu. Quyết định rejected hợp lệ cho FAIL
+    khi so với approved. all cần mọi nhánh có evidence hợp lệ. any có thể PASS ngay khi một nhánh đạt.
+  arrays: Chỉ ghi [] khi đã xác minh đúng tập và hoàn tất thu thập. Giữ bản ghi ngoài ngưỡng hoặc bị lỗi để chẩn đoán. Với tập rỗng đã xác minh, quantifier = all và unique
+    đều đúng.
+  source_command: Lệnh chỉ đọc, dự kiến dùng trong Collector. Lệnh ở đầu rule áp dụng cho mọi trường nếu cùng nguồn. null chỉ nguồn policy/review độc lập. Với trường quyết
+    định có kèm lệnh, lệnh chỉ cung cấp đối tượng cho người duyệt.
+  source_context: Các biến shell là đầu vào từ bước khám phá ghi trong source_note. Chạy từng lệnh với quyền đọc phù hợp. Giữ exit code, lỗi và phạm vi đọc. Khi có SSH Match,
+    chọn tham số -C đúng ngữ cảnh cần audit.
+  csv: Ô trống ở module và rule_id kế thừa nhóm phía trên. Khi cần lọc hoặc sắp xếp trong Excel, điền xuống hai cột trên bản sao. ⏎ ngăn các lệnh riêng. Dấu gạch ngang ở cột
+    lệnh chỉ nguồn ngoài host. enum được khai triển lần đầu.
+  audit_pdf_page: Số trang trên trình đọc PDF của mục Audit trong bản benchmark đã chỉ định.
+value_sets:
+  review_decision: [approved, rejected]
+  unit_file_state: [enabled, enabled-runtime, linked, linked-runtime, alias, masked, masked-runtime, static, indirect, disabled, generated, transient]
+  unit_active_state: [active, inactive, failed]
+modules:
+  ssh:
+    - rule_id: SSH-001
+      reference: SRC-SSH-001
+      recommendation: "5.1.22"
+      audit_pdf_page: "611"
+      condition_group: all
+      source_command: sshd -T
+      match_command_example: sshd -T -C user=sshuser
+      audit_note: Mỗi ngữ cảnh SSH cần xét có một kết quả riêng. Một lần chạy sshd -T có thể cấp dữ liệu cho nhiều rule cùng ngữ cảnh.
+      fields:
+        - field_name: ssh.permitrootlogin
+          data_type: string
+          example: "no"
+          constraints: [{eq: 'no'}]
+    - rule_id: SSH-002
+      reference: SRC-SSH-002
+      recommendation: "5.1.18"
+      audit_pdf_page: "603"
+      condition_group: all
+      source_command: sshd -T
+      match_command_example: sshd -T -C user=sshuser
+      audit_note: V1 cố định ngưỡng 4 theo mục Audit. Bản ghi vẫn lưu được giá trị vượt ngưỡng.
+      fields:
+        - field_name: ssh.maxauthtries
+          data_type: string
+          example: "4"
+          unit: attempts
+          as: integer
+          constraints: [{lte: 4}]
+    - rule_id: SSH-003
+      reference: SRC-SSH-010
+      recommendation: "5.1.5"
+      audit_pdf_page: "572"
+      condition_group: all
+      match_command_example: sshd -T -C user=sshuser
+      fields:
+        - field_name: ssh.access_control.directives
+          data_type: array
+          example: ["allowgroups ssh-admins"]
+          constraints: [{is_empty: false}]
+          source_command: sshd -T
+          source_note: Gom các dòng allowusers, allowgroups, denyusers, denygroups có đối số trong cùng ngữ cảnh. Ví dụ dùng một chuỗi cho mỗi dòng.
+        - field_name: ssh.access_control.review_decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          constraints: [{eq: approved}]
+          source_command: null
+          source_note: Quyết định của người duyệt về danh sách truy cập hiện tại theo chính sách SSH của máy.
+    - rule_id: SSH-005
+      reference: SRC-SSH-011
+      recommendation: "5.1.6"
+      audit_pdf_page: "574–575"
+      condition_group: all
+      match_command_example: sshd -T -C user=sshuser
+      fields:
+        - field_name: ssh.banner
+          data_type: string
+          example: "/etc/issue.net"
+          constraints: [{is_absolute_path: true}]
+          source_command: sshd -T
+          source_note: Giữ giá trị Banner hiệu lực, kể cả giá trị none.
+        - field_name: ssh.banner_file.exists
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: stat -L -c '%d %i %f %s' -- "$banner"
+          source_note: $banner là đường dẫn Banner của đúng ngữ cảnh. Phân biệt đường dẫn vắng mặt với lỗi tra cứu.
+        - field_name: ssh.banner_file.review_decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          constraints: [{eq: approved}]
+          source_command: cat < "$banner"
+          source_note: Nội dung banner là bằng chứng cho người duyệt. Quyết định duyệt lấy từ hồ sơ đối chiếu với chính sách của đơn vị.
+    - rule_id: SSH-007
+      reference: SRC-SSH-012
+      recommendation: "5.1.8"
+      audit_pdf_page: "580"
+      condition_group: all
+      source_command: sshd -T
+      match_command_example: sshd -T -C user=sshuser
+      fields:
+        - field_name: ssh.clientaliveinterval
+          data_type: string
+          example: "15"
+          unit: seconds
+          as: integer
+          constraints: [{gt: 0}]
+        - field_name: ssh.clientalivecountmax
+          data_type: string
+          example: "3"
+          unit: messages
+          as: integer
+          constraints: [{gt: 0}]
+    - rule_id: SSH-008
+      reference: SRC-SSH-003
+      recommendation: "5.1.9"
+      audit_pdf_page: "583"
+      condition_group: all
+      source_command: sshd -T
+      fields:
+        - field_name: ssh.disableforwarding
+          data_type: string
+          example: "yes"
+          constraints: [{eq: 'yes'}]
+    - rule_id: SSH-009
+      reference: SRC-SSH-004
+      recommendation: "5.1.10"
+      audit_pdf_page: "584"
+      condition_group: all
+      source_command: sshd -T
+      match_command_example: sshd -T -C user=sshuser
+      fields:
+        - field_name: ssh.gssapiauthentication
+          data_type: string
+          example: "no"
+          constraints: [{eq: 'no'}]
+    - rule_id: SSH-010
+      reference: SRC-SSH-005
+      recommendation: "5.1.11"
+      audit_pdf_page: "586"
+      condition_group: all
+      source_command: sshd -T
+      match_command_example: sshd -T -C user=sshuser
+      fields:
+        - field_name: ssh.hostbasedauthentication
+          data_type: string
+          example: "no"
+          constraints: [{eq: 'no'}]
+    - rule_id: SSH-011
+      reference: SRC-SSH-006
+      recommendation: "5.1.12"
+      audit_pdf_page: "588"
+      condition_group: all
+      source_command: sshd -T
+      fields:
+        - field_name: ssh.ignorerhosts
+          data_type: string
+          example: "yes"
+          constraints: [{eq: 'yes'}]
+    - rule_id: SSH-012
+      reference: SRC-SSH-013
+      recommendation: "5.1.15"
+      audit_pdf_page: "596"
+      condition_group: all
+      source_command: sshd -T
+      fields:
+        - field_name: ssh.logingracetime
+          data_type: string
+          example: "60"
+          unit: seconds
+          as: integer
+          constraints: [{gte: 1}, {lte: 60}]
+    - rule_id: SSH-013
+      reference: SRC-SSH-014
+      recommendation: "5.1.16"
+      audit_pdf_page: "598"
+      condition_group: all
+      source_command: sshd -T
+      match_command_example: sshd -T -C user=sshuser
+      fields:
+        - field_name: ssh.loglevel
+          data_type: string
+          example: "VERBOSE"
+          constraints: [{in: [INFO, VERBOSE]}]
+    - rule_id: SSH-014
+      reference: SRC-SSH-007
+      recommendation: "5.1.21"
+      audit_pdf_page: "609"
+      condition_group: all
+      source_command: sshd -T
+      match_command_example: sshd -T -C user=sshuser
+      fields:
+        - field_name: ssh.permitemptypasswords
+          data_type: string
+          example: "no"
+          constraints: [{eq: 'no'}]
+    - rule_id: SSH-015
+      reference: SRC-SSH-008
+      recommendation: "5.1.23"
+      audit_pdf_page: "613"
+      condition_group: all
+      source_command: sshd -T
+      fields:
+        - field_name: ssh.permituserenvironment
+          data_type: string
+          example: "no"
+          constraints: [{eq: 'no'}]
+    - rule_id: SSH-016
+      reference: SRC-SSH-009
+      recommendation: "5.1.24"
+      audit_pdf_page: "615"
+      condition_group: all
+      source_command: sshd -T
+      fields:
+        - field_name: ssh.usepam
+          data_type: string
+          example: "yes"
+          constraints: [{eq: 'yes'}]
+  users:
+    - rule_id: GRP-001
+      reference: SRC-GRP-001
+      recommendation: "7.2.6"
+      audit_pdf_page: "1024"
+      condition_group: all
+      source_command: 'awk -F: ''{print $1 ":" $3}'' /etc/group'
+      fields:
+        - field_name: users.groups[*].gid
+          data_type: integer
+          example: 1000
+          constraints: [{unique: true}]
+          source_note: Mỗi dòng nhóm local cho một bản ghi. Giữ cả GID trùng và báo dòng lỗi.
+    - rule_id: USR-001
+      reference: SRC-USR-001
+      recommendation: "7.2.5"
+      audit_pdf_page: "1022"
+      condition_group: all
+      source_command: 'awk -F: ''{print $1 ":" $3}'' /etc/passwd'
+      fields:
+        - field_name: users.users[*].uid
+          data_type: integer
+          example: 1000
+          constraints: [{unique: true}]
+          source_note: Mỗi dòng tài khoản local cho một bản ghi. Giữ cả UID trùng và báo dòng lỗi.
+    - rule_id: USR-002
+      reference: SRC-USR-002
+      recommendation: "5.4.1.1"
+      audit_pdf_page: "716"
+      condition_group: all
+      audit_note: Nguồn /etc/shadow chỉ xuất tên và bốn cột tuổi mật khẩu. Giá trị hash không đi vào snapshot.
+      fields:
+        - field_name: users.defaults.max_days.configured
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: "awk '$1 ~ /^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE)$/ {print $0}' /etc/login.defs"
+          source_note: Xác định có các khai báo PASS_MAX_DAYS đang áp dụng trong /etc/login.defs. Chỉ ghi false sau khi đọc nguồn thành công.
+        - field_name: users.defaults.max_days.values[*]
+          data_type: integer
+          example: 365
+          unit: days
+          quantifier: all
+          constraints: [{gte: 1}, {lte: 365}]
+          source_command: "awk '$1 ~ /^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE)$/ {print $0}' /etc/login.defs"
+          source_note: Đọc các khai báo PASS_MAX_DAYS đang áp dụng trong /etc/login.defs. Giữ mọi khai báo thuộc phạm vi, kể cả giá trị ngoài ngưỡng.
+        - field_name: users.password_enabled_local_accounts[*].max_days
+          data_type: integer
+          example: 365
+          unit: days
+          quantifier: all
+          constraints: [{gte: 1}, {lte: 365}]
+          source_command: 'awk -F: ''$2 ~ /^\$.+\$/ {print $1 ":" $4 ":" $5 ":" $6 ":" $7}'' /etc/shadow'
+          source_note: Lấy trường thứ 5 của /etc/shadow cho từng tài khoản local có mật khẩu theo bộ lọc Audit. Ghép theo tên tài khoản. Trường rỗng cần chẩn đoán.
+        - field_name: users.password_policy.max_days.review_decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          constraints: [{eq: approved}]
+          source_command: null
+          source_note: Hồ sơ duyệt mặc định và giá trị theo tài khoản của PASS_MAX_DAYS theo chính sách tại máy.
+    - rule_id: USR-004
+      reference: SRC-USR-003
+      recommendation: "5.4.1.2"
+      audit_pdf_page: "718–719"
+      condition_group: all
+      fields:
+        - field_name: users.defaults.min_days.configured
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: "awk '$1 ~ /^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE)$/ {print $0}' /etc/login.defs"
+          source_note: Xác định có các khai báo PASS_MIN_DAYS đang áp dụng trong /etc/login.defs. Chỉ ghi false sau khi đọc nguồn thành công.
+        - field_name: users.defaults.min_days.values[*]
+          data_type: integer
+          example: 1
+          unit: days
+          quantifier: all
+          constraints: [{gte: 1}]
+          source_command: "awk '$1 ~ /^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE)$/ {print $0}' /etc/login.defs"
+          source_note: Đọc các khai báo PASS_MIN_DAYS đang áp dụng trong /etc/login.defs. Giữ mọi khai báo thuộc phạm vi, kể cả giá trị ngoài ngưỡng.
+        - field_name: users.password_enabled_local_accounts[*].min_days
+          data_type: integer
+          example: 1
+          unit: days
+          quantifier: all
+          constraints: [{gte: 1}]
+          source_command: 'awk -F: ''$2 ~ /^\$.+\$/ {print $1 ":" $4 ":" $5 ":" $6 ":" $7}'' /etc/shadow'
+          source_note: Lấy trường thứ 4 của /etc/shadow cho từng tài khoản local có mật khẩu theo bộ lọc Audit. Ghép theo tên tài khoản. Trường rỗng cần chẩn đoán.
+        - field_name: users.password_policy.min_days.review_decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          constraints: [{eq: approved}]
+          source_command: null
+          source_note: Hồ sơ duyệt mặc định và giá trị theo tài khoản của PASS_MIN_DAYS theo chính sách tại máy.
+    - rule_id: USR-006
+      reference: SRC-USR-004
+      recommendation: "5.4.1.3"
+      audit_pdf_page: "721–722"
+      condition_group: all
+      fields:
+        - field_name: users.defaults.warn_days.configured
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: "awk '$1 ~ /^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE)$/ {print $0}' /etc/login.defs"
+          source_note: Xác định có các khai báo PASS_WARN_AGE đang áp dụng trong /etc/login.defs. Chỉ ghi false sau khi đọc nguồn thành công.
+        - field_name: users.defaults.warn_days.values[*]
+          data_type: integer
+          example: 7
+          unit: days
+          quantifier: all
+          constraints: [{gte: 7}]
+          source_command: "awk '$1 ~ /^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE)$/ {print $0}' /etc/login.defs"
+          source_note: Đọc các khai báo PASS_WARN_AGE đang áp dụng trong /etc/login.defs. Giữ mọi khai báo thuộc phạm vi, kể cả giá trị ngoài ngưỡng.
+        - field_name: users.password_enabled_local_accounts[*].warn_days
+          data_type: integer
+          example: 7
+          unit: days
+          quantifier: all
+          constraints: [{gte: 7}]
+          source_command: 'awk -F: ''$2 ~ /^\$.+\$/ {print $1 ":" $4 ":" $5 ":" $6 ":" $7}'' /etc/shadow'
+          source_note: Lấy trường thứ 6 của /etc/shadow cho từng tài khoản local có mật khẩu theo bộ lọc Audit. Ghép theo tên tài khoản. Trường rỗng cần chẩn đoán.
+        - field_name: users.password_policy.warn_days.review_decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          constraints: [{eq: approved}]
+          source_command: null
+          source_note: Hồ sơ duyệt mặc định và giá trị theo tài khoản của PASS_WARN_AGE theo chính sách tại máy.
+    - rule_id: USR-008
+      reference: SRC-USR-005
+      recommendation: "5.4.1.5"
+      audit_pdf_page: "726"
+      condition_group: all
+      fields:
+        - field_name: users.defaults.inactive_days.configured
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: useradd -D
+          source_note: Xác định có giá trị INACTIVE trong mặc định hiệu lực của useradd -D. Chỉ ghi false sau khi đọc nguồn thành công.
+        - field_name: users.defaults.inactive_days.values[*]
+          data_type: integer
+          example: 45
+          unit: days
+          quantifier: all
+          constraints: [{gte: 0}, {lte: 45}]
+          source_command: useradd -D
+          source_note: Đọc giá trị INACTIVE trong mặc định hiệu lực của useradd -D. Giữ mọi khai báo thuộc phạm vi, kể cả giá trị ngoài ngưỡng.
+        - field_name: users.password_enabled_local_accounts[*].inactive_days
+          data_type: integer
+          example: 45
+          unit: days
+          quantifier: all
+          constraints: [{gte: 0}, {lte: 45}]
+          source_command: 'awk -F: ''$2 ~ /^\$.+\$/ {print $1 ":" $4 ":" $5 ":" $6 ":" $7}'' /etc/shadow'
+          source_note: Lấy trường thứ 7 của /etc/shadow cho từng tài khoản local có mật khẩu theo bộ lọc Audit. Ghép theo tên tài khoản. Trường rỗng cần chẩn đoán.
+        - field_name: users.password_policy.inactive_days.review_decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          constraints: [{eq: approved}]
+          source_command: null
+          source_note: Hồ sơ duyệt mặc định và giá trị theo tài khoản của INACTIVE theo chính sách tại máy.
+  filesystem:
+    - rule_id: FS-001
+      reference: SRC-FS-001
+      recommendation: "7.1.12"
+      audit_pdf_page: "1006–1007"
+      condition_group: all
+      audit_note: Duyệt từng mount qua bộ lọc Audit. Bỏ target /run, /tmp, /var/tmp cùng các mount bên dưới và fstype có tiền tố nfs, proc, cifs, smb, vfat, iso9660, efivarfs,
+        selinuxfs, ncpfs. Giữ lỗi quét để đánh dấu thiếu phạm vi.
+      fields:
+        - field_name: filesystem.files_without_owner
+          data_type: array
+          example: []
+          constraints: [{is_empty: true}]
+          source_command:
+            - findmnt -D -k -J -l -o FSTYPE,TARGET,OPTIONS
+            - find "$mount" -xdev \( -path '*/containers/storage/*' -o -path '*/containerd/*' -o -path '*/kubelet/*' -o -path '/sys/*' -o -path '/snap/*' -o -path '/boot/efi/*'
+              \) -prune -o \( -type f -o -type d \) -nouser -print0
+          source_note: Mảng các đường dẫn file/thư mục có UID không ánh xạ được. Chỉ ghi [] sau khi quét xong các mount trong phạm vi.
+        - field_name: filesystem.files_without_group
+          data_type: array
+          example: []
+          constraints: [{is_empty: true}]
+          source_command:
+            - findmnt -D -k -J -l -o FSTYPE,TARGET,OPTIONS
+            - find "$mount" -xdev \( -path '*/containers/storage/*' -o -path '*/containerd/*' -o -path '*/kubelet/*' -o -path '/sys/*' -o -path '/snap/*' -o -path '/boot/efi/*'
+              \) -prune -o \( -type f -o -type d \) -nogroup -print0
+          source_note: Mảng các đường dẫn file/thư mục có GID không ánh xạ được. Chỉ ghi [] sau khi quét xong các mount trong phạm vi.
+    - rule_id: FS-002
+      reference: SRC-FS-002
+      recommendation: "7.1.1"
+      audit_pdf_page: "982"
+      condition_group: all
+      source_command: stat -Lc '%a %u %g %G' -- /etc/passwd
+      audit_note: Nếu exists = true, existing phải có bản ghi của chính file đó. Quy ước này áp dụng cho các file có cặp exists/existing.
+      fields:
+        - field_name: filesystem.files.passwd.exists
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_note: Thành công xác nhận có file. Chỉ ghi false khi đã xác minh đường dẫn vắng mặt.
+        - field_name: filesystem.files.passwd.existing[*].mode
+          data_type: string
+          example: "0644"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0644'}]
+          source_note: Lấy %a và chuẩn hóa thành chuỗi octal 4 chữ số.
+        - field_name: filesystem.files.passwd.existing[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: UID số từ %u.
+        - field_name: filesystem.files.passwd.existing[*].gid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: GID số từ %g.
+    - rule_id: FS-003
+      reference: SRC-FS-003
+      recommendation: "7.1.3"
+      audit_pdf_page: "986"
+      condition_group: all
+      source_command: stat -Lc '%a %u %g %G' -- /etc/group
+      fields:
+        - field_name: filesystem.files.group.exists
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_note: Thành công xác nhận có file. Chỉ ghi false khi đã xác minh đường dẫn vắng mặt.
+        - field_name: filesystem.files.group.existing[*].mode
+          data_type: string
+          example: "0644"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0644'}]
+          source_note: Lấy %a và chuẩn hóa thành chuỗi octal 4 chữ số.
+        - field_name: filesystem.files.group.existing[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: UID số từ %u.
+        - field_name: filesystem.files.group.existing[*].gid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: GID số từ %g.
+    - rule_id: FS-004
+      reference: SRC-FS-004
+      recommendation: "7.1.5"
+      audit_pdf_page: "990"
+      condition_group: all
+      source_command: stat -Lc '%a %u %g %G' -- /etc/shadow
+      fields:
+        - field_name: filesystem.files.shadow.exists
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_note: Thành công xác nhận có file. Chỉ ghi false khi đã xác minh đường dẫn vắng mặt.
+        - field_name: filesystem.files.shadow.existing[*].mode
+          data_type: string
+          example: "0640"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0640'}]
+          source_note: Lấy %a và chuẩn hóa thành chuỗi octal 4 chữ số.
+        - field_name: filesystem.files.shadow.existing[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: UID số từ %u.
+        - field_name: filesystem.files.shadow.existing[*].group
+          data_type: string
+          example: "shadow"
+          quantifier: all
+          constraints: [{in: [root, shadow]}]
+          source_note: Tên nhóm từ %G.
+    - rule_id: FS-005
+      reference: SRC-FS-005
+      recommendation: "7.1.7"
+      audit_pdf_page: "994"
+      condition_group: all
+      source_command: stat -Lc '%a %u %g %G' -- /etc/gshadow
+      audit_note: CIS ghi nhận /etc/gshadow có thể vắng mặt trên một số máy. Rule V1 có điều kiện exists = true.
+      fields:
+        - field_name: filesystem.files.gshadow.exists
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_note: Thành công xác nhận có file. Chỉ ghi false khi đã xác minh đường dẫn vắng mặt.
+        - field_name: filesystem.files.gshadow.existing[*].mode
+          data_type: string
+          example: "0640"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0640'}]
+          source_note: Lấy %a và chuẩn hóa thành chuỗi octal 4 chữ số.
+        - field_name: filesystem.files.gshadow.existing[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: UID số từ %u.
+        - field_name: filesystem.files.gshadow.existing[*].group
+          data_type: string
+          example: "shadow"
+          quantifier: all
+          constraints: [{in: [root, shadow]}]
+          source_note: Tên nhóm từ %G.
+    - rule_id: FS-006
+      reference: SRC-FS-006
+      recommendation: "7.1.9"
+      audit_pdf_page: "998"
+      condition_group: all
+      source_command: stat -Lc '%a %u %g %G' -- /etc/shells
+      fields:
+        - field_name: filesystem.files.shells.exists
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_note: Thành công xác nhận có file. Chỉ ghi false khi đã xác minh đường dẫn vắng mặt.
+        - field_name: filesystem.files.shells.existing[*].mode
+          data_type: string
+          example: "0644"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0644'}]
+          source_note: Lấy %a và chuẩn hóa thành chuỗi octal 4 chữ số.
+        - field_name: filesystem.files.shells.existing[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: UID số từ %u.
+        - field_name: filesystem.files.shells.existing[*].gid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: GID số từ %g.
+    - rule_id: FS-007
+      reference: SRC-FS-007
+      recommendation: "7.1.10"
+      audit_pdf_page: "1000"
+      condition_group: all
+      source_command: stat -Lc '%a %u %g %G' -- "$path"
+      fields:
+        - field_name: filesystem.password_history.existing_files[*].mode
+          data_type: string
+          example: "0600"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0600'}]
+          source_note: $path lần lượt là /etc/security/opasswd và /etc/security/opasswd.old. Giữ từng file có thật, phân biệt vắng mặt với lỗi thu thập.
+        - field_name: filesystem.password_history.existing_files[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: $path lần lượt là /etc/security/opasswd và /etc/security/opasswd.old. Giữ từng file có thật, phân biệt vắng mặt với lỗi thu thập.
+        - field_name: filesystem.password_history.existing_files[*].gid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: $path lần lượt là /etc/security/opasswd và /etc/security/opasswd.old. Giữ từng file có thật, phân biệt vắng mặt với lỗi thu thập.
+    - rule_id: FS-008
+      reference: SRC-FS-008
+      recommendation: "7.1.11"
+      audit_pdf_page: "1002–1003"
+      condition_group: all
+      audit_note: Duyệt từng mount qua bộ lọc Audit. Bỏ target /run, /tmp, /var/tmp cùng các mount bên dưới và fstype có tiền tố nfs, proc, cifs, smb, vfat, iso9660, efivarfs,
+        selinuxfs, ncpfs. Giữ lỗi quét để đánh dấu thiếu phạm vi.
+      fields:
+        - field_name: filesystem.world_writable.regular_files
+          data_type: array
+          example: []
+          constraints: [{is_empty: true}]
+          source_command:
+            - findmnt -D -k -J -l -o FSTYPE,TARGET,OPTIONS
+            - find "$mount" -xdev \( -path '*/containers/storage/*' -o -path '*/containerd/*' -o -path '*/kubelet/*' -o -path '/sys/*' -o -path '/snap/*' -o -path '/boot/efi/*'
+              \) -prune -o -type f -perm -0002 -print0
+          source_note: Lưu đường dẫn của mọi file thường có bit ghi cho others.
+        - field_name: filesystem.world_writable.directories[*].mode
+          data_type: string
+          example: "1777"
+          format: octal_mode
+          quantifier: all
+          constraints: [{bits_all_set: '1000'}]
+          source_command:
+            - findmnt -D -k -J -l -o FSTYPE,TARGET,OPTIONS
+            - find "$mount" -xdev \( -path '*/containers/storage/*' -o -path '*/containerd/*' -o -path '*/kubelet/*' -o -path '/sys/*' -o -path '/snap/*' -o -path '/boot/efi/*'
+              \) -prune -o -type d -perm -0002 -print0
+            - stat -Lc '%a %u %g %G' -- "$path"
+          source_note: Ghi mode của mọi thư mục world-writable. Bộ lọc đầu vào giữ cả thư mục có sticky bit và thư mục thiếu bit.
+    - rule_id: FS-009
+      reference: SRC-FS-009
+      recommendation: "7.1.13"
+      audit_pdf_page: "1009–1010"
+      condition_group: all
+      source_command:
+        - findmnt -D -k -J -l -o FSTYPE,TARGET,OPTIONS
+        - find "$mount" -xdev -type f \( -perm -4000 -o -perm -2000 \) -print0
+      audit_note: Audit bỏ mount noexec/nosuid, target bên dưới /run/user/ và fstype có tiền tố nfs, proc, smb, vfat, iso9660, efivarfs, selinuxfs. Một file có cả hai bit vẫn
+        được nhận diện bằng đúng đường dẫn.
+      fields:
+        - field_name: filesystem.suid_sgid.review_items[*].decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          quantifier: all
+          constraints: [{eq: approved}]
+          source_note: Lệnh lập danh sách. Ghép quyết định của người duyệt với từng file/bản hiện hành. File chưa duyệt vẫn thuộc tập cần kiểm tra.
+    - rule_id: FS-010
+      reference: SRC-FS-010
+      recommendation: "5.1.1"
+      audit_pdf_page: "559–560"
+      condition_group: all
+      audit_note: Bắt đầu $conf tại /etc/ssh/sshd_config, duyệt /etc/ssh/sshd_config.d/ và các Include bổ sung. Giải glob/đường dẫn theo sshd, xử lý Include lồng, tránh lặp
+        và kiểm tra cả file trỏ tới qua symlink.
+        Với glob, $component là phần tên đang xét. glob_filters có thể thêm ! -name '.*' cho tên ẩn và -xtype d cho thành phần thư mục.
+      fields:
+        - field_name: filesystem.ssh_config.main_exists
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: stat -Lc '%a %u %g %G' -- /etc/ssh/sshd_config
+          source_note: Kiểm tra trực tiếp /etc/ssh/sshd_config.
+        - field_name: filesystem.ssh_config.files[*].mode
+          data_type: string
+          example: "0600"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0600'}]
+          source_command:
+            - "find -H /etc/ssh/sshd_config.d -xdev \\( -type f -o -type l \\) -name '*.conf' -print0"
+            - "LC_ALL=C grep -aiE '^[[:blank:]]*include([[:blank:]=]|$)' < \"$conf\""
+            - "find -H \"$dir\" -mindepth 1 -maxdepth 1 \"${glob_filters[@]}\" -name \"$component\" -print0"
+            - "find -H \"$dir\" -maxdepth 1 \\( -type f -o -type l \\) -name '*.conf' -print0"
+            - "stat -Lc '%a %u %g %G' -- \"$path\""
+          source_note: $path bao gồm file chính và các file cấu hình được phát hiện trong scope Include.
+        - field_name: filesystem.ssh_config.files[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_command:
+            - "find -H /etc/ssh/sshd_config.d -xdev \\( -type f -o -type l \\) -name '*.conf' -print0"
+            - "LC_ALL=C grep -aiE '^[[:blank:]]*include([[:blank:]=]|$)' < \"$conf\""
+            - "find -H \"$dir\" -mindepth 1 -maxdepth 1 \"${glob_filters[@]}\" -name \"$component\" -print0"
+            - "find -H \"$dir\" -maxdepth 1 \\( -type f -o -type l \\) -name '*.conf' -print0"
+            - "stat -Lc '%a %u %g %G' -- \"$path\""
+          source_note: $path bao gồm file chính và các file cấu hình được phát hiện trong scope Include.
+        - field_name: filesystem.ssh_config.files[*].gid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_command:
+            - "find -H /etc/ssh/sshd_config.d -xdev \\( -type f -o -type l \\) -name '*.conf' -print0"
+            - "LC_ALL=C grep -aiE '^[[:blank:]]*include([[:blank:]=]|$)' < \"$conf\""
+            - "find -H \"$dir\" -mindepth 1 -maxdepth 1 \"${glob_filters[@]}\" -name \"$component\" -print0"
+            - "find -H \"$dir\" -maxdepth 1 \\( -type f -o -type l \\) -name '*.conf' -print0"
+            - "stat -Lc '%a %u %g %G' -- \"$path\""
+          source_note: $path bao gồm file chính và các file cấu hình được phát hiện trong scope Include.
+    - rule_id: FS-011
+      reference: SRC-FS-011
+      recommendation: "5.1.2"
+      audit_pdf_page: "563"
+      condition_group: all
+      source_command:
+        - "find -H /etc/ssh/sshd_config.d -xdev \\( -type f -o -type l \\) -name '*.conf' -print0"
+        - "LC_ALL=C grep -aiE '^[[:blank:]]*include([[:blank:]=]|$)' < \"$conf\""
+        - "find -H \"$dir\" -mindepth 1 -maxdepth 1 \"${glob_filters[@]}\" -name \"$component\" -print0"
+        - "stat -Lc '%a %u %g %G' -- \"$dir\""
+      audit_note: Phát hiện $dir bằng cách đọc các Include trong cấu hình như mục 5.1.1. Ghi rõ trạng thái của từng thư mục đã xác định.
+        Với glob, $component là phần tên đang xét. glob_filters có thể thêm ! -name '.*' cho tên ẩn và -xtype d cho thành phần thư mục.
+      fields:
+        - field_name: filesystem.ssh_config.include_directories[*].mode
+          data_type: string
+          example: "0700"
+          format: octal_mode
+          quantifier: all
+          constraints: [{mode_subset_of: '0700'}]
+          source_note: $dir gồm /etc/ssh/sshd_config.d/ cùng các thư mục Include thực tế. Kiểm tra metadata của chính thư mục.
+        - field_name: filesystem.ssh_config.include_directories[*].uid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: $dir gồm /etc/ssh/sshd_config.d/ cùng các thư mục Include thực tế. Kiểm tra metadata của chính thư mục.
+        - field_name: filesystem.ssh_config.include_directories[*].gid
+          data_type: integer
+          example: 0
+          quantifier: all
+          constraints: [{eq: 0}]
+          source_note: $dir gồm /etc/ssh/sshd_config.d/ cùng các thư mục Include thực tế. Kiểm tra metadata của chính thư mục.
+    - rule_id: FS-012
+      reference: SRC-FS-012
+      recommendation: "5.4.3.3"
+      audit_pdf_page: "759"
+      condition_group: all
+      source_command:
+        - "cat < /etc/profile"
+        - "cat < /etc/login.defs"
+        - "find -H /etc/profile.d -maxdepth 1 \\( -type f -o -type l \\) -name '*.sh' -print0"
+        - "cat < \"$profile_sh\""
+      audit_note: Audit xét cả nhánh shell (/etc/profile, /etc/profile.d/*.sh) và /etc/login.defs. V1 chỉ có một cờ configured chung. Lưu nguồn của từng khai báo để phân biệt
+        trường hợp chỉ một nhóm nguồn có cấu hình.
+      fields:
+        - field_name: filesystem.default_umask.configured
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_note: Cờ cho biết có khai báo umask trong các nguồn đã đọc. Xác minh đủ phạm vi trước khi kết luận.
+        - field_name: filesystem.default_umask.assignments[*].mask
+          data_type: string
+          example: "0027"
+          format: octal_mode
+          quantifier: all
+          constraints: [{bits_all_set: '0027'}]
+          source_note: Mỗi khai báo áp dụng có một bản ghi. Chuẩn hóa octal hoặc biểu thức symbolic giải được về 4 chữ số. Ghi chẩn đoán cho biểu thức động chưa xác minh.
+    - rule_id: FS-013
+      reference: SRC-FS-013
+      recommendation: "1.1.2.1.2"
+      audit_pdf_page: "68"
+      condition_group: any
+      source_command: findmnt -k -J -l -o TARGET,OPTIONS
+      fields:
+        - field_name: filesystem.tmp_mount.separate
+          data_type: boolean
+          example: true
+          constraints: [{eq: false}]
+          source_note: true khi bảng mount đầy đủ có TARGET chính xác /tmp. Nếu chỉ có mount cha thì false.
+        - field_name: filesystem.tmp_mount.options
+          data_type: array
+          example: ["rw", "nodev", "nosuid", "noexec"]
+          items: string
+          constraints: [{contains: nodev}]
+          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để PASS.
+    - rule_id: FS-014
+      reference: SRC-FS-014
+      recommendation: "1.1.2.1.3"
+      audit_pdf_page: "70"
+      condition_group: any
+      source_command: findmnt -k -J -l -o TARGET,OPTIONS
+      fields:
+        - field_name: filesystem.tmp_mount.separate
+          data_type: boolean
+          example: true
+          constraints: [{eq: false}]
+          source_note: true khi bảng mount đầy đủ có TARGET chính xác /tmp. Nếu chỉ có mount cha thì false.
+        - field_name: filesystem.tmp_mount.options
+          data_type: array
+          example: ["rw", "nodev", "nosuid", "noexec"]
+          items: string
+          constraints: [{contains: nosuid}]
+          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để PASS.
+    - rule_id: FS-015
+      reference: SRC-FS-015
+      recommendation: "1.1.2.1.4"
+      audit_pdf_page: "72"
+      condition_group: any
+      source_command: findmnt -k -J -l -o TARGET,OPTIONS
+      fields:
+        - field_name: filesystem.tmp_mount.separate
+          data_type: boolean
+          example: true
+          constraints: [{eq: false}]
+          source_note: true khi bảng mount đầy đủ có TARGET chính xác /tmp. Nếu chỉ có mount cha thì false.
+        - field_name: filesystem.tmp_mount.options
+          data_type: array
+          example: ["rw", "nodev", "nosuid", "noexec"]
+          items: string
+          constraints: [{contains: noexec}]
+          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để PASS.
+  firewall:
+    - rule_id: FW-001
+      reference: SRC-FW-001
+      recommendation: "4.1.3"
+      audit_pdf_page: "551"
+      condition_group: all
+      source_command: LC_ALL=C ufw status verbose
+      fields:
+        - field_name: firewall.ufw.default_incoming_policy
+          data_type: string
+          example: "deny"
+          constraints: [{in: [deny, reject]}]
+          source_note: Lấy mục incoming trên dòng Default. Thiếu dòng khi UFW inactive là thiếu evidence cho trường này.
+    - rule_id: FW-002
+      reference: SRC-FW-003
+      recommendation: "4.1.1"
+      audit_pdf_page: "546"
+      condition_group: all
+      source_command: dpkg-query -W -f='${Package}\t${db:Status-Status}\n'
+      fields:
+        - field_name: firewall.ufw.package_installed
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_note: Tra tên ufw và trạng thái installed trong cơ sở gói cục bộ. false đòi hỏi truy vấn hoàn tất.
+    - rule_id: FW-003
+      reference: SRC-FW-004
+      recommendation: "4.1.2"
+      audit_pdf_page: "549"
+      condition_group: all
+      fields:
+        - field_name: firewall.ufw.unit_enabled_state
+          data_type: string
+          example: "enabled"
+          constraints: [{eq: enabled}]
+          source_command: systemctl is-enabled ufw.service
+          source_note: Giữ trạng thái unit do systemd trả về, gồm cả disabled nếu quan sát được.
+        - field_name: firewall.ufw.unit_active_state
+          data_type: string
+          example: "active"
+          constraints: [{eq: active}]
+          source_command: systemctl is-active ufw.service
+          source_note: Giữ trạng thái runtime. Đọc trạng thái cùng exit code để phân biệt inactive với lỗi truy vấn.
+        - field_name: firewall.ufw.status
+          data_type: string
+          example: "active"
+          constraints: [{eq: active}]
+          source_command: LC_ALL=C ufw status verbose
+          source_note: Đọc dòng Status của chính UFW.
+    - rule_id: FW-004
+      reference: SRC-FW-002
+      recommendation: "4.1.4"
+      audit_pdf_page: "553"
+      condition_group: all
+      source_command: LC_ALL=C ufw status verbose
+      fields:
+        - field_name: firewall.ufw.default_outgoing_policy
+          data_type: string
+          example: "deny"
+          constraints: [{in: [deny, reject]}]
+          source_note: Lấy mục outgoing trên dòng Default.
+    - rule_id: FW-005
+      reference: SRC-FW-005
+      recommendation: "4.1.5"
+      audit_pdf_page: "555"
+      condition_group: any
+      condition_tree:
+        any:
+          - {field: firewall.ufw.default_routed_policy, operator: eq, expected: deny}
+          - all:
+              - {field: firewall.ufw.default_routed_policy, operator: eq, expected: disabled}
+              - {field: firewall.ipv4_forwarding_enabled, operator: eq, expected: false}
+              - {field: firewall.ufw.persistent_routed_default, operator: eq, expected: deny}
+      audit_note: Audit gợi ý kiểm policy lưu khi routed hiển thị disabled. Collector đọc cụ thể DEFAULT_FORWARD_POLICY của UFW và giá trị kernel net.ipv4.ip_forward.
+      fields:
+        - field_name: firewall.ufw.default_routed_policy
+          data_type: string
+          example: "deny"
+          constraints: [{eq: deny}, {eq: disabled}]
+          source_command: LC_ALL=C ufw status verbose
+          source_note: Lấy mục routed trên dòng Default, giữ nguyên trạng thái disabled nếu có.
+        - field_name: firewall.ipv4_forwarding_enabled
+          data_type: boolean
+          example: false
+          constraints: [{eq: false}]
+          source_command: sysctl -n net.ipv4.ip_forward
+          source_note: Ánh xạ giá trị kernel 0 thành false và 1 thành true.
+        - field_name: firewall.ufw.persistent_routed_default
+          data_type: string
+          example: "deny"
+          constraints: [{eq: deny}]
+          source_command: grep -Ei '^[[:space:]]*DEFAULT_FORWARD_POLICY[[:space:]]*=' /etc/default/ufw
+          source_note: Bỏ dấu nháy của phép gán hiệu lực. Ánh xạ DROP thành deny, ACCEPT thành allow và REJECT thành reject. Ghi chẩn đoán cho giá trị chưa nhận diện.
+  services:
+    - rule_id: SVC-001
+      reference: SRC-SVC-001
+      recommendation: "2.1.19"
+      audit_pdf_page: "324–325"
+      condition_group: all
+      condition_tree:
+        all:
+          - any:
+              - {field: services.policy.web_server_authorized, operator: eq, expected: true}
+              - {field: services.apache2.installed_packages, operator: is_empty, expected: true}
+              - all:
+                  - {field: services.apache2.dependency_retention_approved, operator: eq, expected: true}
+                  - {field: 'services.apache2.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
+                  - {field: 'services.apache2.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
+                  - {field: 'services.apache2.units[*].active_state', operator: ne, expected: active, quantifier: all}
+          - any:
+              - {field: services.policy.web_server_authorized, operator: eq, expected: true}
+              - {field: services.nginx.installed_packages, operator: is_empty, expected: true}
+              - all:
+                  - {field: services.nginx.dependency_retention_approved, operator: eq, expected: true}
+                  - {field: 'services.nginx.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
+                  - {field: 'services.nginx.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
+                  - {field: 'services.nginx.units[*].active_state', operator: ne, expected: active, quantifier: all}
+      audit_note: Bộ rule V1 định danh Apache2 và Nginx. CIS cũng nhắc đối chiếu các web server khác theo chính sách tại máy.
+      fields:
+        - field_name: services.apache2.installed_packages
+          data_type: array
+          example: ["apache2"]
+          items: string
+          constraints: [{is_empty: true}]
+          source_command: dpkg-query -W -f='${Package}\t${db:Status-Status}\n'
+          source_note: Gom tên gói có trạng thái installed thuộc phạm vi apache2. [] đòi hỏi đã kiểm tra đầy đủ tập gói.
+        - field_name: services.apache2.dependency_retention_approved
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Hồ sơ phê duyệt giữ gói apache2 vì phụ thuộc đã xác minh trên máy. Dữ liệu từ dpkg riêng lẻ không xác nhận phê duyệt.
+        - field_name: services.apache2.units[*].enabled_state
+          data_type: string
+          example: "disabled"
+          enum_ref: unit_file_state
+          quantifier: all
+          constraints: [{ne: enabled}, {ne: enabled-runtime}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState apache2.socket apache2.service
+          source_note: Mỗi unit được xác minh có một bản ghi. Lấy UnitFileState, giữ Id để ghép hai trạng thái.
+        - field_name: services.apache2.units[*].active_state
+          data_type: string
+          example: "inactive"
+          enum_ref: unit_active_state
+          quantifier: all
+          constraints: [{ne: active}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState apache2.socket apache2.service
+          source_note: Lấy ActiveState trên đúng Id. Lỗi bus, trạng thái ngoài enum hoặc thiếu bản ghi cần có tạo chẩn đoán.
+        - field_name: services.policy.web_server_authorized
+          data_type: boolean
+          example: false
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Chính sách vai trò web còn hiệu lực cho máy. true/false phải có quyết định tương ứng. Thiếu quyết định là thiếu evidence.
+        - field_name: services.nginx.installed_packages
+          data_type: array
+          example: ["nginx"]
+          items: string
+          constraints: [{is_empty: true}]
+          source_command: dpkg-query -W -f='${Package}\t${db:Status-Status}\n'
+          source_note: Gom tên gói có trạng thái installed thuộc phạm vi nginx. [] đòi hỏi đã kiểm tra đầy đủ tập gói.
+        - field_name: services.nginx.dependency_retention_approved
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Hồ sơ phê duyệt giữ gói nginx vì phụ thuộc đã xác minh trên máy. Dữ liệu từ dpkg riêng lẻ không xác nhận phê duyệt.
+        - field_name: services.nginx.units[*].enabled_state
+          data_type: string
+          example: "disabled"
+          enum_ref: unit_file_state
+          quantifier: all
+          constraints: [{ne: enabled}, {ne: enabled-runtime}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState nginx.service
+          source_note: Mỗi unit được xác minh có một bản ghi. Lấy UnitFileState, giữ Id để ghép hai trạng thái.
+        - field_name: services.nginx.units[*].active_state
+          data_type: string
+          example: "inactive"
+          enum_ref: unit_active_state
+          quantifier: all
+          constraints: [{ne: active}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState nginx.service
+          source_note: Lấy ActiveState trên đúng Id. Lỗi bus, trạng thái ngoài enum hoặc thiếu bản ghi cần có tạo chẩn đoán.
+    - rule_id: SVC-003
+      reference: SRC-SVC-002
+      recommendation: "2.1.23"
+      audit_pdf_page: "334–335"
+      condition_group: all
+      source_command:
+        - "ss -4 -H -lntup"
+        - "ss -6 -H -lntup"
+      fields:
+        - field_name: services.listening_endpoint_reviews[*].decision
+          data_type: string
+          example: "approved"
+          enum_ref: review_decision
+          quantifier: all
+          constraints: [{eq: approved}]
+          source_note: Lệnh liệt kê listener TCP/UDP. Ghép quyết định duyệt theo dịch vụ, giao thức, địa chỉ/interface và cổng của từng endpoint.
+    - rule_id: SVC-004
+      reference: SRC-SVC-003
+      recommendation: "2.1.6"
+      audit_pdf_page: "293–294"
+      condition_group: any
+      condition_tree:
+        any:
+          - {field: services.policy.ftp_server_authorized, operator: eq, expected: true}
+          - {field: services.vsftpd.installed_packages, operator: is_empty, expected: true}
+          - all:
+              - {field: services.vsftpd.dependency_retention_approved, operator: eq, expected: true}
+              - {field: 'services.vsftpd.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
+              - {field: 'services.vsftpd.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
+              - {field: 'services.vsftpd.units[*].active_state', operator: ne, expected: active, quantifier: all}
+      audit_note: Phạm vi gói của V1 là vsftpd. CIS cũng nhắc những FTP server khác theo chính sách tại máy.
+      fields:
+        - field_name: services.vsftpd.installed_packages
+          data_type: array
+          example: ["vsftpd"]
+          items: string
+          constraints: [{is_empty: true}]
+          source_command: dpkg-query -W -f='${Package}\t${db:Status-Status}\n'
+          source_note: Gom tên gói có trạng thái installed thuộc phạm vi vsftpd. [] đòi hỏi đã kiểm tra đầy đủ tập gói.
+        - field_name: services.vsftpd.dependency_retention_approved
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Hồ sơ phê duyệt giữ gói vsftpd vì phụ thuộc đã xác minh trên máy. Dữ liệu từ dpkg riêng lẻ không xác nhận phê duyệt.
+        - field_name: services.vsftpd.units[*].enabled_state
+          data_type: string
+          example: "disabled"
+          enum_ref: unit_file_state
+          quantifier: all
+          constraints: [{ne: enabled}, {ne: enabled-runtime}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState vsftpd.service
+          source_note: Mỗi unit được xác minh có một bản ghi. Lấy UnitFileState, giữ Id để ghép hai trạng thái.
+        - field_name: services.vsftpd.units[*].active_state
+          data_type: string
+          example: "inactive"
+          enum_ref: unit_active_state
+          quantifier: all
+          constraints: [{ne: active}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState vsftpd.service
+          source_note: Lấy ActiveState trên đúng Id. Lỗi bus, trạng thái ngoài enum hoặc thiếu bản ghi cần có tạo chẩn đoán.
+        - field_name: services.policy.ftp_server_authorized
+          data_type: boolean
+          example: false
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Chính sách vai trò FTP còn hiệu lực cho máy. true/false phải có quyết định tương ứng. Thiếu quyết định là thiếu evidence.
+    - rule_id: SVC-005
+      reference: SRC-SVC-004
+      recommendation: "2.1.14"
+      audit_pdf_page: "313–314"
+      condition_group: any
+      condition_tree:
+        any:
+          - {field: services.policy.samba_server_authorized, operator: eq, expected: true}
+          - {field: services.samba.installed_packages, operator: is_empty, expected: true}
+          - all:
+              - {field: services.samba.dependency_retention_approved, operator: eq, expected: true}
+              - {field: 'services.samba.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
+              - {field: 'services.samba.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
+              - {field: 'services.samba.units[*].active_state', operator: ne, expected: active, quantifier: all}
+      fields:
+        - field_name: services.samba.installed_packages
+          data_type: array
+          example: ["samba"]
+          items: string
+          constraints: [{is_empty: true}]
+          source_command: dpkg-query -W -f='${Package}\t${db:Status-Status}\n'
+          source_note: Gom tên gói có trạng thái installed thuộc phạm vi samba. [] đòi hỏi đã kiểm tra đầy đủ tập gói.
+        - field_name: services.samba.dependency_retention_approved
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Hồ sơ phê duyệt giữ gói samba vì phụ thuộc đã xác minh trên máy. Dữ liệu từ dpkg riêng lẻ không xác nhận phê duyệt.
+        - field_name: services.samba.units[*].enabled_state
+          data_type: string
+          example: "disabled"
+          enum_ref: unit_file_state
+          quantifier: all
+          constraints: [{ne: enabled}, {ne: enabled-runtime}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState smbd.service
+          source_note: Mỗi unit được xác minh có một bản ghi. Lấy UnitFileState, giữ Id để ghép hai trạng thái.
+        - field_name: services.samba.units[*].active_state
+          data_type: string
+          example: "inactive"
+          enum_ref: unit_active_state
+          quantifier: all
+          constraints: [{ne: active}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState smbd.service
+          source_note: Lấy ActiveState trên đúng Id. Lỗi bus, trạng thái ngoài enum hoặc thiếu bản ghi cần có tạo chẩn đoán.
+        - field_name: services.policy.samba_server_authorized
+          data_type: boolean
+          example: false
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Chính sách vai trò Samba còn hiệu lực cho máy. true/false phải có quyết định tương ứng. Thiếu quyết định là thiếu evidence.
+    - rule_id: SVC-006
+      reference: SRC-SVC-005
+      recommendation: "2.1.16"
+      audit_pdf_page: "318–319"
+      condition_group: any
+      condition_tree:
+        any:
+          - {field: services.telnet.installed_packages, operator: is_empty, expected: true}
+          - all:
+              - {field: services.telnet.dependency_retention_approved, operator: eq, expected: true}
+              - {field: 'services.telnet.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
+              - {field: 'services.telnet.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
+              - {field: 'services.telnet.units[*].active_state', operator: ne, expected: active, quantifier: all}
+      audit_note: Theo mục Audit, kiểm telnetd/telnetd-ssl và inetutils-inetd.service. Nhà cung cấp Telnet khác cần được ghi nhận ngoài phạm vi đã ánh xạ.
+      fields:
+        - field_name: services.telnet.installed_packages
+          data_type: array
+          example: ["telnetd"]
+          items: string
+          constraints: [{is_empty: true}]
+          source_command: dpkg-query -W -f='${Package}\t${db:Status-Status}\n'
+          source_note: Gom tên gói có trạng thái installed thuộc phạm vi telnetd, telnetd-ssl. [] đòi hỏi đã kiểm tra đầy đủ tập gói.
+        - field_name: services.telnet.dependency_retention_approved
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Hồ sơ phê duyệt giữ gói telnetd, telnetd-ssl vì phụ thuộc đã xác minh trên máy. Dữ liệu từ dpkg riêng lẻ không xác nhận phê duyệt.
+        - field_name: services.telnet.units[*].enabled_state
+          data_type: string
+          example: "disabled"
+          enum_ref: unit_file_state
+          quantifier: all
+          constraints: [{ne: enabled}, {ne: enabled-runtime}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState inetutils-inetd.service
+          source_note: Mỗi unit được xác minh có một bản ghi. Lấy UnitFileState, giữ Id để ghép hai trạng thái.
+        - field_name: services.telnet.units[*].active_state
+          data_type: string
+          example: "inactive"
+          enum_ref: unit_active_state
+          quantifier: all
+          constraints: [{ne: active}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState inetutils-inetd.service
+          source_note: Lấy ActiveState trên đúng Id. Lỗi bus, trạng thái ngoài enum hoặc thiếu bản ghi cần có tạo chẩn đoán.
+    - rule_id: SVC-007
+      reference: SRC-SVC-006
+      recommendation: "2.1.17"
+      audit_pdf_page: "320–321"
+      condition_group: any
+      condition_tree:
+        any:
+          - {field: services.policy.tftp_server_authorized, operator: eq, expected: true}
+          - {field: services.tftpd_hpa.installed_packages, operator: is_empty, expected: true}
+          - all:
+              - {field: services.tftpd_hpa.dependency_retention_approved, operator: eq, expected: true}
+              - {field: 'services.tftpd_hpa.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
+              - {field: 'services.tftpd_hpa.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
+              - {field: 'services.tftpd_hpa.units[*].active_state', operator: ne, expected: active, quantifier: all}
+      fields:
+        - field_name: services.tftpd_hpa.installed_packages
+          data_type: array
+          example: ["tftpd-hpa"]
+          items: string
+          constraints: [{is_empty: true}]
+          source_command: dpkg-query -W -f='${Package}\t${db:Status-Status}\n'
+          source_note: Gom tên gói có trạng thái installed thuộc phạm vi tftpd-hpa. [] đòi hỏi đã kiểm tra đầy đủ tập gói.
+        - field_name: services.tftpd_hpa.dependency_retention_approved
+          data_type: boolean
+          example: true
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Hồ sơ phê duyệt giữ gói tftpd-hpa vì phụ thuộc đã xác minh trên máy. Dữ liệu từ dpkg riêng lẻ không xác nhận phê duyệt.
+        - field_name: services.tftpd_hpa.units[*].enabled_state
+          data_type: string
+          example: "disabled"
+          enum_ref: unit_file_state
+          quantifier: all
+          constraints: [{ne: enabled}, {ne: enabled-runtime}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState tftpd-hpa.service
+          source_note: Mỗi unit được xác minh có một bản ghi. Lấy UnitFileState, giữ Id để ghép hai trạng thái.
+        - field_name: services.tftpd_hpa.units[*].active_state
+          data_type: string
+          example: "inactive"
+          enum_ref: unit_active_state
+          quantifier: all
+          constraints: [{ne: active}]
+          source_command: systemctl show --no-pager -p Id -p LoadState -p UnitFileState -p ActiveState tftpd-hpa.service
+          source_note: Lấy ActiveState trên đúng Id. Lỗi bus, trạng thái ngoài enum hoặc thiếu bản ghi cần có tạo chẩn đoán.
+        - field_name: services.policy.tftp_server_authorized
+          data_type: boolean
+          example: false
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Chính sách vai trò TFTP còn hiệu lực cho máy. true/false phải có quyết định tương ứng. Thiếu quyết định là thiếu evidence.
+    - rule_id: SVC-008
+      reference: SRC-SVC-007
+      recommendation: "2.1.22"
+      audit_pdf_page: "331–332"
+      condition_group: any
+      condition_tree:
+        any:
+          - {field: services.policy.mail_server_authorized, operator: eq, expected: true}
+          - all:
+              - {field: 'services.mta.smtp_listener_addresses[*]', operator: is_loopback, expected: true, quantifier: all}
+              - {field: 'services.mta.config_bind_addresses[*]', operator: is_loopback, expected: true, quantifier: all}
+      audit_note: Cây rule dùng is_loopback nên wildcard cho FAIL ở nhánh local-only. Script minh họa của CIS có biểu thức chấp nhận 0.0.0.0 ở phần cấu hình, trong khi mục
+        tiêu của mục Audit là local-only.
+      fields:
+        - field_name: services.policy.mail_server_authorized
+          data_type: boolean
+          example: false
+          constraints: [{eq: true}]
+          source_command: null
+          source_note: Chính sách vai trò mail còn hiệu lực cho máy. true/false phải có quyết định tương ứng. Thiếu quyết định là thiếu evidence.
+        - field_name: services.mta.smtp_listener_addresses[*]
+          data_type: string
+          example: "127.0.0.1"
+          format: ip_address
+          quantifier: all
+          constraints: [{is_loopback: true}]
+          source_command:
+            - ss -4 -H -lntup
+            - ss -6 -H -lntup
+          source_note: 'Lấy địa chỉ local ở cổng 25, 465, 587. Bỏ port/ngoặc. Giữ wildcard dưới dạng 0.0.0.0 hoặc :: theo họ địa chỉ.'
+        - field_name: services.mta.config_bind_addresses[*]
+          data_type: string
+          example: "::1"
+          format: ip_address
+          quantifier: all
+          constraints: [{is_loopback: true}]
+          source_command:
+            - postconf -h inet_interfaces
+            - exim4 -bP local_interfaces
+            - exim -bP local_interfaces
+            - grep -Ei '^[[:space:]]*O[[:space:]]+DaemonPortOptions[[:space:]]*=' /etc/mail/sendmail.cf
+          source_note: Chọn lệnh theo MTA hiện diện, với exim4/exim là hai tên binary thay thế. Giải địa chỉ, mặc định và tên tượng trưng theo MTA. all biểu thị wildcard. Chỉ
+            ghi [] khi đã xác minh không có MTA hoặc không có địa chỉ bind.

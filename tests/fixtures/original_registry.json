@@ -1,0 +1,200 @@
+{
+  "sha256": {
+    "registry/rules/filesystem.yaml": "c9b77c32716818d4a2caa22fcd1dc2c58c0574adc009cd801f794fc9137a95a4",
+    "registry/rules/firewall.yaml": "2dbfc52652db0e3c0436cc68642c6cf5a15388442122b5e7a0029d44c7ab8cce",
+    "registry/rules/services.yaml": "0acacda3fec51fba44945cd8550bea222bdb6b8adcc23dab8d78ef1d873df29e",
+    "registry/rules/ssh.yaml": "15d8586b73ca385996c80b9a12e1164c744d9225076da97cb87e1aaa2d3f1329",
+    "registry/rules/users.yaml": "013b8959f6c98c1d41b160482cd6ed520c34ec4d569a68e3fc63661515a3ccbb",
+    "registry/sources.yaml": "a6be78a141a973fe356aea313409e9caa2592e90028e359b30f4c18a2c2cb640"
+  },
+  "rules": {
+    "FS-001": [
+      "filesystem",
+      "SRC-FS-001"
+    ],
+    "FS-002": [
+      "filesystem",
+      "SRC-FS-002"
+    ],
+    "FS-003": [
+      "filesystem",
+      "SRC-FS-003"
+    ],
+    "FS-004": [
+      "filesystem",
+      "SRC-FS-004"
+    ],
+    "FS-005": [
+      "filesystem",
+      "SRC-FS-005"
+    ],
+    "FS-006": [
+      "filesystem",
+      "SRC-FS-006"
+    ],
+    "FS-007": [
+      "filesystem",
+      "SRC-FS-007"
+    ],
+    "FS-008": [
+      "filesystem",
+      "SRC-FS-008"
+    ],
+    "FS-009": [
+      "filesystem",
+      "SRC-FS-009"
+    ],
+    "FS-010": [
+      "filesystem",
+      "SRC-FS-010"
+    ],
+    "FS-011": [
+      "filesystem",
+      "SRC-FS-011"
+    ],
+    "FS-012": [
+      "filesystem",
+      "SRC-FS-012"
+    ],
+    "FS-013": [
+      "filesystem",
+      "SRC-FS-013"
+    ],
+    "FS-014": [
+      "filesystem",
+      "SRC-FS-014"
+    ],
+    "FS-015": [
+      "filesystem",
+      "SRC-FS-015"
+    ],
+    "FW-001": [
+      "firewall",
+      "SRC-FW-001"
+    ],
+    "FW-002": [
+      "firewall",
+      "SRC-FW-003"
+    ],
+    "FW-003": [
+      "firewall",
+      "SRC-FW-004"
+    ],
+    "FW-004": [
+      "firewall",
+      "SRC-FW-002"
+    ],
+    "FW-005": [
+      "firewall",
+      "SRC-FW-005"
+    ],
+    "SVC-001": [
+      "services",
+      "SRC-SVC-001"
+    ],
+    "SVC-003": [
+      "services",
+      "SRC-SVC-002"
+    ],
+    "SVC-004": [
+      "services",
+      "SRC-SVC-003"
+    ],
+    "SVC-005": [
+      "services",
+      "SRC-SVC-004"
+    ],
+    "SVC-006": [
+      "services",
+      "SRC-SVC-005"
+    ],
+    "SVC-007": [
+      "services",
+      "SRC-SVC-006"
+    ],
+    "SVC-008": [
+      "services",
+      "SRC-SVC-007"
+    ],
+    "SSH-001": [
+      "ssh",
+      "SRC-SSH-001"
+    ],
+    "SSH-002": [
+      "ssh",
+      "SRC-SSH-002"
+    ],
+    "SSH-003": [
+      "ssh",
+      "SRC-SSH-010"
+    ],
+    "SSH-005": [
+      "ssh",
+      "SRC-SSH-011"
+    ],
+    "SSH-007": [
+      "ssh",
+      "SRC-SSH-012"
+    ],
+    "SSH-008": [
+      "ssh",
+      "SRC-SSH-003"
+    ],
+    "SSH-009": [
+      "ssh",
+      "SRC-SSH-004"
+    ],
+    "SSH-010": [
+      "ssh",
+      "SRC-SSH-005"
+    ],
+    "SSH-011": [
+      "ssh",
+      "SRC-SSH-006"
+    ],
+    "SSH-012": [
+      "ssh",
+      "SRC-SSH-013"
+    ],
+    "SSH-013": [
+      "ssh",
+      "SRC-SSH-014"
+    ],
+    "SSH-014": [
+      "ssh",
+      "SRC-SSH-007"
+    ],
+    "SSH-015": [
+      "ssh",
+      "SRC-SSH-008"
+    ],
+    "SSH-016": [
+      "ssh",
+      "SRC-SSH-009"
+    ],
+    "GRP-001": [
+      "users",
+      "SRC-GRP-001"
+    ],
+    "USR-001": [
+      "users",
+      "SRC-USR-001"
+    ],
+    "USR-002": [
+      "users",
+      "SRC-USR-002"
+    ],
+    "USR-004": [
+      "users",
+      "SRC-USR-003"
+    ],
+    "USR-006": [
+      "users",
+      "SRC-USR-004"
+    ],
+    "USR-008": [
+      "users",
+      "SRC-USR-005"
+    ]
+  }
+}

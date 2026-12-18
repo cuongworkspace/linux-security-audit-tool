@@ -1,0 +1,167 @@
+# Rule Registry V1 Revised - one recommendation per rule.
+# evidence_requirements: independent field checks, resolved for each needed branch.
+# any: a PASS branch is sufficient; FAIL + ERROR_EVIDENCE remains ERROR_EVIDENCE.
+# all: all children must have usable evidence; see DESIGN_V1_REVISED.md.
+# Fields are logical evidence keys, not a mapping to the current collector JSON.
+- id: GRP-001
+  title: Ensure no duplicate GIDs exist
+  evidence_requirements:
+    users.groups[*].gid:
+      as: integer
+  security_conditions:
+    all:
+      - field: users.groups[*].gid
+        operator: unique
+        expected: true
+  reference: SRC-GRP-001
+- id: USR-001
+  title: Ensure no duplicate UIDs exist
+  evidence_requirements:
+    users.users[*].uid:
+      as: integer
+  security_conditions:
+    all:
+      - field: users.users[*].uid
+        operator: unique
+        expected: true
+  reference: SRC-USR-001
+- id: USR-002
+  title: Ensure password expiration is configured
+  evidence_requirements:
+    users.defaults.max_days.configured:
+      as: boolean
+    users.defaults.max_days.values[*]:
+      as: integer
+    users.password_enabled_local_accounts[*].max_days:
+      as: integer
+    users.password_policy.max_days.review_decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: users.defaults.max_days.configured
+        operator: eq
+        expected: true
+      - field: users.defaults.max_days.values[*]
+        operator: gte
+        expected: 1
+        quantifier: all
+      - field: users.password_enabled_local_accounts[*].max_days
+        operator: gte
+        expected: 1
+        quantifier: all
+      - field: users.defaults.max_days.values[*]
+        operator: lte
+        expected: 365
+        quantifier: all
+      - field: users.password_enabled_local_accounts[*].max_days
+        operator: lte
+        expected: 365
+        quantifier: all
+      - field: users.password_policy.max_days.review_decision
+        operator: eq
+        expected: approved
+  reference: SRC-USR-002
+- id: USR-004
+  title: Ensure minimum password days is configured
+  evidence_requirements:
+    users.defaults.min_days.configured:
+      as: boolean
+    users.defaults.min_days.values[*]:
+      as: integer
+    users.password_enabled_local_accounts[*].min_days:
+      as: integer
+    users.password_policy.min_days.review_decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: users.defaults.min_days.configured
+        operator: eq
+        expected: true
+      - field: users.defaults.min_days.values[*]
+        operator: gte
+        expected: 1
+        quantifier: all
+      - field: users.password_enabled_local_accounts[*].min_days
+        operator: gte
+        expected: 1
+        quantifier: all
+      - field: users.password_policy.min_days.review_decision
+        operator: eq
+        expected: approved
+  reference: SRC-USR-003
+- id: USR-006
+  title: Ensure password expiration warning days is configured
+  evidence_requirements:
+    users.defaults.warn_days.configured:
+      as: boolean
+    users.defaults.warn_days.values[*]:
+      as: integer
+    users.password_enabled_local_accounts[*].warn_days:
+      as: integer
+    users.password_policy.warn_days.review_decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: users.defaults.warn_days.configured
+        operator: eq
+        expected: true
+      - field: users.defaults.warn_days.values[*]
+        operator: gte
+        expected: 7
+        quantifier: all
+      - field: users.password_enabled_local_accounts[*].warn_days
+        operator: gte
+        expected: 7
+        quantifier: all
+      - field: users.password_policy.warn_days.review_decision
+        operator: eq
+        expected: approved
+  reference: SRC-USR-004
+- id: USR-008
+  title: Ensure inactive password lock is configured
+  evidence_requirements:
+    users.defaults.inactive_days.configured:
+      as: boolean
+    users.defaults.inactive_days.values[*]:
+      as: integer
+    users.password_enabled_local_accounts[*].inactive_days:
+      as: integer
+    users.password_policy.inactive_days.review_decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: users.defaults.inactive_days.configured
+        operator: eq
+        expected: true
+      - field: users.defaults.inactive_days.values[*]
+        operator: gte
+        expected: 0
+        quantifier: all
+      - field: users.password_enabled_local_accounts[*].inactive_days
+        operator: gte
+        expected: 0
+        quantifier: all
+      - field: users.defaults.inactive_days.values[*]
+        operator: lte
+        expected: 45
+        quantifier: all
+      - field: users.password_enabled_local_accounts[*].inactive_days
+        operator: lte
+        expected: 45
+        quantifier: all
+      - field: users.password_policy.inactive_days.review_decision
+        operator: eq
+        expected: approved
+  reference: SRC-USR-005

@@ -1,0 +1,22 @@
+{
+  "exit_code": 1,
+  "by_module": {
+    "ssh": {
+      "SUCCESS": 0,
+      "FAIL": 14,
+      "collector": 1,
+      "parser": 0,
+      "evidence": 0
+    },
+    "users": {
+      "SUCCESS": 2,
+      "FAIL": 4,
+      "collector": 2,
+      "parser": 0,
+      "evidence": 10
+    }
+  },
+  "evidence_codes": {
+    "NULL_VALUE": 10
+  }
+}

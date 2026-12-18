@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source Registry V1 Revised grammar",
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": {
+    "pattern": "^SRC-[A-Z][A-Z0-9]*-[0-9]{3}$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "document",
+      "version",
+      "recommendation",
+      "title"
+    ],
+    "properties": {
+      "document": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "recommendation": {
+        "type": "string",
+        "pattern": "^[0-9]+(\\.[0-9]+)+$"
+      }
+    }
+  }
+}

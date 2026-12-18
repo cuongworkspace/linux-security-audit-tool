@@ -1,0 +1,217 @@
+{
+  "results": {
+    "ssh": [
+      {
+        "id": "SSH-001",
+        "status": "FAIL",
+        "reference": "SRC-SSH-001"
+      },
+      {
+        "id": "SSH-002",
+        "status": "FAIL",
+        "reference": "SRC-SSH-002"
+      },
+      {
+        "id": "SSH-003",
+        "status": "FAIL",
+        "reference": "SRC-SSH-010"
+      },
+      {
+        "id": "SSH-005",
+        "status": "FAIL",
+        "reference": "SRC-SSH-011"
+      },
+      {
+        "id": "SSH-007",
+        "status": "FAIL",
+        "reference": "SRC-SSH-012"
+      },
+      {
+        "id": "SSH-008",
+        "status": "FAIL",
+        "reference": "SRC-SSH-003"
+      },
+      {
+        "id": "SSH-009",
+        "status": "FAIL",
+        "reference": "SRC-SSH-004"
+      },
+      {
+        "id": "SSH-010",
+        "status": "FAIL",
+        "reference": "SRC-SSH-005"
+      },
+      {
+        "id": "SSH-011",
+        "status": "FAIL",
+        "reference": "SRC-SSH-006"
+      },
+      {
+        "id": "SSH-012",
+        "status": "FAIL",
+        "reference": "SRC-SSH-013"
+      },
+      {
+        "id": "SSH-013",
+        "status": "FAIL",
+        "reference": "SRC-SSH-014"
+      },
+      {
+        "id": "SSH-014",
+        "status": "FAIL",
+        "reference": "SRC-SSH-007"
+      },
+      {
+        "id": "SSH-015",
+        "status": "FAIL",
+        "reference": "SRC-SSH-008"
+      },
+      {
+        "id": "SSH-016",
+        "status": "FAIL",
+        "reference": "SRC-SSH-009"
+      }
+    ],
+    "users": [
+      {
+        "id": "GRP-001",
+        "status": "SUCCESS",
+        "reference": "SRC-GRP-001"
+      },
+      {
+        "id": "USR-001",
+        "status": "SUCCESS",
+        "reference": "SRC-USR-001"
+      },
+      {
+        "id": "USR-002",
+        "status": "FAIL",
+        "reference": "SRC-USR-002"
+      },
+      {
+        "id": "USR-004",
+        "status": "FAIL",
+        "reference": "SRC-USR-003"
+      },
+      {
+        "id": "USR-006",
+        "status": "FAIL",
+        "reference": "SRC-USR-004"
+      },
+      {
+        "id": "USR-008",
+        "status": "FAIL",
+        "reference": "SRC-USR-005"
+      }
+    ]
+  },
+  "errors": {
+    "collector": [
+      {
+        "module": "ssh",
+        "message": "sshd: exit 1"
+      },
+      {
+        "module": "users",
+        "message": "shadow: exit 2"
+      },
+      {
+        "module": "users",
+        "message": "useradd: exit 1"
+      }
+    ],
+    "parser": [],
+    "evidence": [
+      {
+        "module": "users",
+        "rule_id": "USR-002",
+        "field": "users.password_enabled_local_accounts[*].max_days",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "array[integer]",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-002",
+        "field": "users.password_policy.max_days.review_decision",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "string",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-004",
+        "field": "users.password_enabled_local_accounts[*].min_days",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "array[integer]",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-004",
+        "field": "users.password_policy.min_days.review_decision",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "string",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-006",
+        "field": "users.password_enabled_local_accounts[*].warn_days",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "array[integer]",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-006",
+        "field": "users.password_policy.warn_days.review_decision",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "string",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-008",
+        "field": "users.defaults.inactive_days.configured",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "boolean",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-008",
+        "field": "users.defaults.inactive_days.values[*]",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "array[integer]",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-008",
+        "field": "users.password_enabled_local_accounts[*].inactive_days",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "array[integer]",
+        "message": "No observation for this field."
+      },
+      {
+        "module": "users",
+        "rule_id": "USR-008",
+        "field": "users.password_policy.inactive_days.review_decision",
+        "code": "NULL_VALUE",
+        "actual": "null",
+        "expected_type": "string",
+        "message": "No observation for this field."
+      }
+    ]
+  }
+}

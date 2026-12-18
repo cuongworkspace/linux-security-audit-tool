@@ -1,0 +1,190 @@
+# Rule Registry V1 Revised - one recommendation per rule.
+# evidence_requirements: independent field checks, resolved for each needed branch.
+# any: a PASS branch is sufficient; FAIL + ERROR_EVIDENCE remains ERROR_EVIDENCE.
+# all: all children must have usable evidence; see DESIGN_V1_REVISED.md.
+# Fields are logical evidence keys, not a mapping to the current collector JSON.
+- id: SSH-001
+  title: Ensure sshd PermitRootLogin is disabled
+  evidence_requirements:
+    ssh.permitrootlogin:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.permitrootlogin
+        operator: eq
+        expected: 'no'
+  reference: SRC-SSH-001
+- id: SSH-002
+  title: Ensure sshd MaxAuthTries is configured
+  evidence_requirements:
+    ssh.maxauthtries:
+      as: integer
+  security_conditions:
+    all:
+      - field: ssh.maxauthtries
+        operator: lte
+        expected: 4
+  reference: SRC-SSH-002
+- id: SSH-003
+  title: Ensure sshd access is configured
+  evidence_requirements:
+    ssh.access_control.directives:
+      as: array
+    ssh.access_control.review_decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: ssh.access_control.directives
+        operator: is_empty
+        expected: false
+      - field: ssh.access_control.review_decision
+        operator: eq
+        expected: approved
+  reference: SRC-SSH-010
+- id: SSH-005
+  title: Ensure sshd Banner is configured
+  evidence_requirements:
+    ssh.banner:
+      as: string
+    ssh.banner_file.exists:
+      as: boolean
+    ssh.banner_file.review_decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: ssh.banner
+        operator: is_absolute_path
+        expected: true
+      - field: ssh.banner_file.exists
+        operator: eq
+        expected: true
+      - field: ssh.banner_file.review_decision
+        operator: eq
+        expected: approved
+  reference: SRC-SSH-011
+- id: SSH-007
+  title: Ensure sshd ClientAliveInterval and ClientAliveCountMax are configured
+  evidence_requirements:
+    ssh.clientaliveinterval:
+      as: integer
+    ssh.clientalivecountmax:
+      as: integer
+  security_conditions:
+    all:
+      - field: ssh.clientaliveinterval
+        operator: gt
+        expected: 0
+      - field: ssh.clientalivecountmax
+        operator: gt
+        expected: 0
+  reference: SRC-SSH-012
+- id: SSH-008
+  title: Ensure sshd DisableForwarding is enabled
+  evidence_requirements:
+    ssh.disableforwarding:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.disableforwarding
+        operator: eq
+        expected: 'yes'
+  reference: SRC-SSH-003
+- id: SSH-009
+  title: Ensure sshd GSSAPIAuthentication is disabled
+  evidence_requirements:
+    ssh.gssapiauthentication:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.gssapiauthentication
+        operator: eq
+        expected: 'no'
+  reference: SRC-SSH-004
+- id: SSH-010
+  title: Ensure sshd HostbasedAuthentication is disabled
+  evidence_requirements:
+    ssh.hostbasedauthentication:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.hostbasedauthentication
+        operator: eq
+        expected: 'no'
+  reference: SRC-SSH-005
+- id: SSH-011
+  title: Ensure sshd IgnoreRhosts is enabled
+  evidence_requirements:
+    ssh.ignorerhosts:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.ignorerhosts
+        operator: eq
+        expected: 'yes'
+  reference: SRC-SSH-006
+- id: SSH-012
+  title: Ensure sshd LoginGraceTime is configured
+  evidence_requirements:
+    ssh.logingracetime:
+      as: integer
+  security_conditions:
+    all:
+      - field: ssh.logingracetime
+        operator: gte
+        expected: 1
+      - field: ssh.logingracetime
+        operator: lte
+        expected: 60
+  reference: SRC-SSH-013
+- id: SSH-013
+  title: Ensure sshd LogLevel is configured
+  evidence_requirements:
+    ssh.loglevel:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.loglevel
+        operator: in
+        expected:
+          - INFO
+          - VERBOSE
+  reference: SRC-SSH-014
+- id: SSH-014
+  title: Ensure sshd PermitEmptyPasswords is disabled
+  evidence_requirements:
+    ssh.permitemptypasswords:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.permitemptypasswords
+        operator: eq
+        expected: 'no'
+  reference: SRC-SSH-007
+- id: SSH-015
+  title: Ensure sshd PermitUserEnvironment is disabled
+  evidence_requirements:
+    ssh.permituserenvironment:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.permituserenvironment
+        operator: eq
+        expected: 'no'
+  reference: SRC-SSH-008
+- id: SSH-016
+  title: Ensure sshd UsePAM is enabled
+  evidence_requirements:
+    ssh.usepam:
+      as: string
+  security_conditions:
+    all:
+      - field: ssh.usepam
+        operator: eq
+        expected: 'yes'
+  reference: SRC-SSH-009

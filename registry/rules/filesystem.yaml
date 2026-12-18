@@ -1,0 +1,357 @@
+# Rule Registry V1 Revised - one recommendation per rule.
+# evidence_requirements: independent field checks, resolved for each needed branch.
+# any: a PASS branch is sufficient; FAIL + ERROR_EVIDENCE remains ERROR_EVIDENCE.
+# all: all children must have usable evidence; see DESIGN_V1_REVISED.md.
+# Fields are logical evidence keys, not a mapping to the current collector JSON.
+- id: FS-001
+  title: Ensure no files or directories without an owner and a group exist
+  evidence_requirements:
+    filesystem.files_without_owner:
+      as: array
+    filesystem.files_without_group:
+      as: array
+  security_conditions:
+    all:
+      - field: filesystem.files_without_owner
+        operator: is_empty
+        expected: true
+      - field: filesystem.files_without_group
+        operator: is_empty
+        expected: true
+  reference: SRC-FS-001
+- id: FS-002
+  title: Ensure access to /etc/passwd is configured
+  evidence_requirements:
+    filesystem.files.passwd.exists:
+      as: boolean
+    filesystem.files.passwd.existing[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.files.passwd.existing[*].uid:
+      as: integer
+    filesystem.files.passwd.existing[*].gid:
+      as: integer
+  security_conditions:
+    all:
+      - field: filesystem.files.passwd.exists
+        operator: eq
+        expected: true
+      - field: filesystem.files.passwd.existing[*].mode
+        operator: mode_subset_of
+        expected: '0644'
+        quantifier: all
+      - field: filesystem.files.passwd.existing[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.files.passwd.existing[*].gid
+        operator: eq
+        expected: 0
+        quantifier: all
+  reference: SRC-FS-002
+- id: FS-003
+  title: Ensure access to /etc/group is configured
+  evidence_requirements:
+    filesystem.files.group.exists:
+      as: boolean
+    filesystem.files.group.existing[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.files.group.existing[*].uid:
+      as: integer
+    filesystem.files.group.existing[*].gid:
+      as: integer
+  security_conditions:
+    all:
+      - field: filesystem.files.group.exists
+        operator: eq
+        expected: true
+      - field: filesystem.files.group.existing[*].mode
+        operator: mode_subset_of
+        expected: '0644'
+        quantifier: all
+      - field: filesystem.files.group.existing[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.files.group.existing[*].gid
+        operator: eq
+        expected: 0
+        quantifier: all
+  reference: SRC-FS-003
+- id: FS-004
+  title: Ensure access to /etc/shadow is configured
+  evidence_requirements:
+    filesystem.files.shadow.exists:
+      as: boolean
+    filesystem.files.shadow.existing[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.files.shadow.existing[*].uid:
+      as: integer
+    filesystem.files.shadow.existing[*].group:
+      as: string
+  security_conditions:
+    all:
+      - field: filesystem.files.shadow.exists
+        operator: eq
+        expected: true
+      - field: filesystem.files.shadow.existing[*].mode
+        operator: mode_subset_of
+        expected: '0640'
+        quantifier: all
+      - field: filesystem.files.shadow.existing[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.files.shadow.existing[*].group
+        operator: in
+        expected:
+          - root
+          - shadow
+        quantifier: all
+  reference: SRC-FS-004
+- id: FS-005
+  title: Ensure access to /etc/gshadow is configured
+  evidence_requirements:
+    filesystem.files.gshadow.exists:
+      as: boolean
+    filesystem.files.gshadow.existing[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.files.gshadow.existing[*].uid:
+      as: integer
+    filesystem.files.gshadow.existing[*].group:
+      as: string
+  security_conditions:
+    all:
+      - field: filesystem.files.gshadow.exists
+        operator: eq
+        expected: true
+      - field: filesystem.files.gshadow.existing[*].mode
+        operator: mode_subset_of
+        expected: '0640'
+        quantifier: all
+      - field: filesystem.files.gshadow.existing[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.files.gshadow.existing[*].group
+        operator: in
+        expected:
+          - root
+          - shadow
+        quantifier: all
+  reference: SRC-FS-005
+- id: FS-006
+  title: Ensure access to /etc/shells is configured
+  evidence_requirements:
+    filesystem.files.shells.exists:
+      as: boolean
+    filesystem.files.shells.existing[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.files.shells.existing[*].uid:
+      as: integer
+    filesystem.files.shells.existing[*].gid:
+      as: integer
+  security_conditions:
+    all:
+      - field: filesystem.files.shells.exists
+        operator: eq
+        expected: true
+      - field: filesystem.files.shells.existing[*].mode
+        operator: mode_subset_of
+        expected: '0644'
+        quantifier: all
+      - field: filesystem.files.shells.existing[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.files.shells.existing[*].gid
+        operator: eq
+        expected: 0
+        quantifier: all
+  reference: SRC-FS-006
+- id: FS-007
+  title: Ensure access to /etc/security/opasswd is configured
+  evidence_requirements:
+    filesystem.password_history.existing_files[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.password_history.existing_files[*].uid:
+      as: integer
+    filesystem.password_history.existing_files[*].gid:
+      as: integer
+  security_conditions:
+    all:
+      - field: filesystem.password_history.existing_files[*].mode
+        operator: mode_subset_of
+        expected: '0600'
+        quantifier: all
+      - field: filesystem.password_history.existing_files[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.password_history.existing_files[*].gid
+        operator: eq
+        expected: 0
+        quantifier: all
+  reference: SRC-FS-007
+- id: FS-008
+  title: Ensure world writable files and directories are secured
+  evidence_requirements:
+    filesystem.world_writable.regular_files:
+      as: array
+    filesystem.world_writable.directories[*].mode:
+      as: string
+      format: octal_mode
+  security_conditions:
+    all:
+      - field: filesystem.world_writable.regular_files
+        operator: is_empty
+        expected: true
+      - field: filesystem.world_writable.directories[*].mode
+        operator: bits_all_set
+        expected: '1000'
+        quantifier: all
+  reference: SRC-FS-008
+- id: FS-009
+  title: Ensure SUID and SGID files are reviewed
+  evidence_requirements:
+    filesystem.suid_sgid.review_items[*].decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: filesystem.suid_sgid.review_items[*].decision
+        operator: eq
+        expected: approved
+        quantifier: all
+  reference: SRC-FS-009
+- id: FS-010
+  title: Ensure access to /etc/ssh/sshd_config is configured
+  evidence_requirements:
+    filesystem.ssh_config.main_exists:
+      as: boolean
+    filesystem.ssh_config.files[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.ssh_config.files[*].uid:
+      as: integer
+    filesystem.ssh_config.files[*].gid:
+      as: integer
+  security_conditions:
+    all:
+      - field: filesystem.ssh_config.main_exists
+        operator: eq
+        expected: true
+      - field: filesystem.ssh_config.files[*].mode
+        operator: mode_subset_of
+        expected: '0600'
+        quantifier: all
+      - field: filesystem.ssh_config.files[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.ssh_config.files[*].gid
+        operator: eq
+        expected: 0
+        quantifier: all
+  reference: SRC-FS-010
+- id: FS-011
+  title: Ensure access to /etc/ssh/sshd_config.d/ directory is configured
+  evidence_requirements:
+    filesystem.ssh_config.include_directories[*].mode:
+      as: string
+      format: octal_mode
+    filesystem.ssh_config.include_directories[*].uid:
+      as: integer
+    filesystem.ssh_config.include_directories[*].gid:
+      as: integer
+  security_conditions:
+    all:
+      - field: filesystem.ssh_config.include_directories[*].mode
+        operator: mode_subset_of
+        expected: '0700'
+        quantifier: all
+      - field: filesystem.ssh_config.include_directories[*].uid
+        operator: eq
+        expected: 0
+        quantifier: all
+      - field: filesystem.ssh_config.include_directories[*].gid
+        operator: eq
+        expected: 0
+        quantifier: all
+  reference: SRC-FS-011
+- id: FS-012
+  title: Ensure default user umask is configured
+  evidence_requirements:
+    filesystem.default_umask.configured:
+      as: boolean
+    filesystem.default_umask.assignments[*].mask:
+      as: string
+      format: octal_mode
+  security_conditions:
+    all:
+      - field: filesystem.default_umask.configured
+        operator: eq
+        expected: true
+      - field: filesystem.default_umask.assignments[*].mask
+        operator: bits_all_set
+        expected: '0027'
+        quantifier: all
+  reference: SRC-FS-012
+- id: FS-013
+  title: Ensure nodev option set on /tmp partition
+  evidence_requirements:
+    filesystem.tmp_mount.separate:
+      as: boolean
+    filesystem.tmp_mount.options:
+      as: array
+      items: string
+  security_conditions:
+    any:
+      - field: filesystem.tmp_mount.separate
+        operator: eq
+        expected: false
+      - field: filesystem.tmp_mount.options
+        operator: contains
+        expected: nodev
+  reference: SRC-FS-013
+- id: FS-014
+  title: Ensure nosuid option set on /tmp partition
+  evidence_requirements:
+    filesystem.tmp_mount.separate:
+      as: boolean
+    filesystem.tmp_mount.options:
+      as: array
+      items: string
+  security_conditions:
+    any:
+      - field: filesystem.tmp_mount.separate
+        operator: eq
+        expected: false
+      - field: filesystem.tmp_mount.options
+        operator: contains
+        expected: nosuid
+  reference: SRC-FS-014
+- id: FS-015
+  title: Ensure noexec option set on /tmp partition
+  evidence_requirements:
+    filesystem.tmp_mount.separate:
+      as: boolean
+    filesystem.tmp_mount.options:
+      as: array
+      items: string
+  security_conditions:
+    any:
+      - field: filesystem.tmp_mount.separate
+        operator: eq
+        expected: false
+      - field: filesystem.tmp_mount.options
+        operator: contains
+        expected: noexec
+  reference: SRC-FS-015

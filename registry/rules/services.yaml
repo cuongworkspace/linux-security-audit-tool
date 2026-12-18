@@ -1,0 +1,371 @@
+# Rule Registry V1 Revised - one recommendation per rule.
+# evidence_requirements: independent field checks, resolved for each needed branch.
+# any: a PASS branch is sufficient; FAIL + ERROR_EVIDENCE remains ERROR_EVIDENCE.
+# all: all children must have usable evidence; see DESIGN_V1_REVISED.md.
+# Fields are logical evidence keys, not a mapping to the current collector JSON.
+- id: SVC-001
+  title: Ensure web server services are not in use
+  evidence_requirements:
+    services.apache2.installed_packages:
+      as: array
+      items: string
+    services.apache2.dependency_retention_approved:
+      as: boolean
+    services.apache2.units[*].enabled_state:
+      as: string
+      enum:
+        - enabled
+        - enabled-runtime
+        - linked
+        - linked-runtime
+        - alias
+        - masked
+        - masked-runtime
+        - static
+        - indirect
+        - disabled
+        - generated
+        - transient
+    services.apache2.units[*].active_state:
+      as: string
+      enum:
+        - active
+        - inactive
+        - failed
+    services.policy.web_server_authorized:
+      as: boolean
+    services.nginx.installed_packages:
+      as: array
+      items: string
+    services.nginx.dependency_retention_approved:
+      as: boolean
+    services.nginx.units[*].enabled_state:
+      as: string
+      enum:
+        - enabled
+        - enabled-runtime
+        - linked
+        - linked-runtime
+        - alias
+        - masked
+        - masked-runtime
+        - static
+        - indirect
+        - disabled
+        - generated
+        - transient
+    services.nginx.units[*].active_state:
+      as: string
+      enum:
+        - active
+        - inactive
+        - failed
+  security_conditions:
+    all:
+      - any:
+          - field: services.policy.web_server_authorized
+            operator: eq
+            expected: true
+          - field: services.apache2.installed_packages
+            operator: is_empty
+            expected: true
+          - all:
+              - field: services.apache2.dependency_retention_approved
+                operator: eq
+                expected: true
+              - field: services.apache2.units[*].enabled_state
+                operator: ne
+                expected: enabled
+                quantifier: all
+              - field: services.apache2.units[*].enabled_state
+                operator: ne
+                expected: enabled-runtime
+                quantifier: all
+              - field: services.apache2.units[*].active_state
+                operator: ne
+                expected: active
+                quantifier: all
+      - any:
+          - field: services.policy.web_server_authorized
+            operator: eq
+            expected: true
+          - field: services.nginx.installed_packages
+            operator: is_empty
+            expected: true
+          - all:
+              - field: services.nginx.dependency_retention_approved
+                operator: eq
+                expected: true
+              - field: services.nginx.units[*].enabled_state
+                operator: ne
+                expected: enabled
+                quantifier: all
+              - field: services.nginx.units[*].enabled_state
+                operator: ne
+                expected: enabled-runtime
+                quantifier: all
+              - field: services.nginx.units[*].active_state
+                operator: ne
+                expected: active
+                quantifier: all
+  reference: SRC-SVC-001
+- id: SVC-003
+  title: Ensure only approved services are listening on a network interface
+  evidence_requirements:
+    services.listening_endpoint_reviews[*].decision:
+      as: string
+      enum:
+        - approved
+        - rejected
+  security_conditions:
+    all:
+      - field: services.listening_endpoint_reviews[*].decision
+        operator: eq
+        expected: approved
+        quantifier: all
+  reference: SRC-SVC-002
+- id: SVC-004
+  title: Ensure ftp server services are not in use
+  evidence_requirements:
+    services.vsftpd.installed_packages:
+      as: array
+      items: string
+    services.vsftpd.dependency_retention_approved:
+      as: boolean
+    services.vsftpd.units[*].enabled_state:
+      as: string
+      enum:
+        - enabled
+        - enabled-runtime
+        - linked
+        - linked-runtime
+        - alias
+        - masked
+        - masked-runtime
+        - static
+        - indirect
+        - disabled
+        - generated
+        - transient
+    services.vsftpd.units[*].active_state:
+      as: string
+      enum:
+        - active
+        - inactive
+        - failed
+    services.policy.ftp_server_authorized:
+      as: boolean
+  security_conditions:
+    any:
+      - field: services.policy.ftp_server_authorized
+        operator: eq
+        expected: true
+      - field: services.vsftpd.installed_packages
+        operator: is_empty
+        expected: true
+      - all:
+          - field: services.vsftpd.dependency_retention_approved
+            operator: eq
+            expected: true
+          - field: services.vsftpd.units[*].enabled_state
+            operator: ne
+            expected: enabled
+            quantifier: all
+          - field: services.vsftpd.units[*].enabled_state
+            operator: ne
+            expected: enabled-runtime
+            quantifier: all
+          - field: services.vsftpd.units[*].active_state
+            operator: ne
+            expected: active
+            quantifier: all
+  reference: SRC-SVC-003
+- id: SVC-005
+  title: Ensure samba file server services are not in use
+  evidence_requirements:
+    services.samba.installed_packages:
+      as: array
+      items: string
+    services.samba.dependency_retention_approved:
+      as: boolean
+    services.samba.units[*].enabled_state:
+      as: string
+      enum:
+        - enabled
+        - enabled-runtime
+        - linked
+        - linked-runtime
+        - alias
+        - masked
+        - masked-runtime
+        - static
+        - indirect
+        - disabled
+        - generated
+        - transient
+    services.samba.units[*].active_state:
+      as: string
+      enum:
+        - active
+        - inactive
+        - failed
+    services.policy.samba_server_authorized:
+      as: boolean
+  security_conditions:
+    any:
+      - field: services.policy.samba_server_authorized
+        operator: eq
+        expected: true
+      - field: services.samba.installed_packages
+        operator: is_empty
+        expected: true
+      - all:
+          - field: services.samba.dependency_retention_approved
+            operator: eq
+            expected: true
+          - field: services.samba.units[*].enabled_state
+            operator: ne
+            expected: enabled
+            quantifier: all
+          - field: services.samba.units[*].enabled_state
+            operator: ne
+            expected: enabled-runtime
+            quantifier: all
+          - field: services.samba.units[*].active_state
+            operator: ne
+            expected: active
+            quantifier: all
+  reference: SRC-SVC-004
+- id: SVC-006
+  title: Ensure telnet server services are not in use
+  evidence_requirements:
+    services.telnet.installed_packages:
+      as: array
+      items: string
+    services.telnet.dependency_retention_approved:
+      as: boolean
+    services.telnet.units[*].enabled_state:
+      as: string
+      enum:
+        - enabled
+        - enabled-runtime
+        - linked
+        - linked-runtime
+        - alias
+        - masked
+        - masked-runtime
+        - static
+        - indirect
+        - disabled
+        - generated
+        - transient
+    services.telnet.units[*].active_state:
+      as: string
+      enum:
+        - active
+        - inactive
+        - failed
+  security_conditions:
+    any:
+      - field: services.telnet.installed_packages
+        operator: is_empty
+        expected: true
+      - all:
+          - field: services.telnet.dependency_retention_approved
+            operator: eq
+            expected: true
+          - field: services.telnet.units[*].enabled_state
+            operator: ne
+            expected: enabled
+            quantifier: all
+          - field: services.telnet.units[*].enabled_state
+            operator: ne
+            expected: enabled-runtime
+            quantifier: all
+          - field: services.telnet.units[*].active_state
+            operator: ne
+            expected: active
+            quantifier: all
+  reference: SRC-SVC-005
+- id: SVC-007
+  title: Ensure tftp server services are not in use
+  evidence_requirements:
+    services.tftpd_hpa.installed_packages:
+      as: array
+      items: string
+    services.tftpd_hpa.dependency_retention_approved:
+      as: boolean
+    services.tftpd_hpa.units[*].enabled_state:
+      as: string
+      enum:
+        - enabled
+        - enabled-runtime
+        - linked
+        - linked-runtime
+        - alias
+        - masked
+        - masked-runtime
+        - static
+        - indirect
+        - disabled
+        - generated
+        - transient
+    services.tftpd_hpa.units[*].active_state:
+      as: string
+      enum:
+        - active
+        - inactive
+        - failed
+    services.policy.tftp_server_authorized:
+      as: boolean
+  security_conditions:
+    any:
+      - field: services.policy.tftp_server_authorized
+        operator: eq
+        expected: true
+      - field: services.tftpd_hpa.installed_packages
+        operator: is_empty
+        expected: true
+      - all:
+          - field: services.tftpd_hpa.dependency_retention_approved
+            operator: eq
+            expected: true
+          - field: services.tftpd_hpa.units[*].enabled_state
+            operator: ne
+            expected: enabled
+            quantifier: all
+          - field: services.tftpd_hpa.units[*].enabled_state
+            operator: ne
+            expected: enabled-runtime
+            quantifier: all
+          - field: services.tftpd_hpa.units[*].active_state
+            operator: ne
+            expected: active
+            quantifier: all
+  reference: SRC-SVC-006
+- id: SVC-008
+  title: Ensure mail transfer agents are configured for local-only mode
+  evidence_requirements:
+    services.policy.mail_server_authorized:
+      as: boolean
+    services.mta.smtp_listener_addresses[*]:
+      as: string
+      format: ip_address
+    services.mta.config_bind_addresses[*]:
+      as: string
+      format: ip_address
+  security_conditions:
+    any:
+      - field: services.policy.mail_server_authorized
+        operator: eq
+        expected: true
+      - all:
+          - field: services.mta.smtp_listener_addresses[*]
+            operator: is_loopback
+            expected: true
+            quantifier: all
+          - field: services.mta.config_bind_addresses[*]
+            operator: is_loopback
+            expected: true
+            quantifier: all
+  reference: SRC-SVC-007

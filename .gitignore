@@ -1,0 +1,38 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables
+.env
+.env.*
+
+# Log
+*.log
+
+# Local audit data
+/output/
+/results/
+/snapshot.json
+/audit_result.json
+
+# Testing cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Sensitive files
+*.pem
+*.key
+
+# Operating system
+Thumbs.db
+.DS_Store

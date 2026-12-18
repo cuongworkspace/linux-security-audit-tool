@@ -1,0 +1,237 @@
+# Titles verified against the supplied CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0.
+# Four properties per source; no profiles, page, or file. Existing source IDs preserved.
+SRC-SSH-001:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.22
+  title: Ensure sshd PermitRootLogin is disabled
+SRC-SSH-002:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.18
+  title: Ensure sshd MaxAuthTries is configured
+SRC-USR-001:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.2.5
+  title: Ensure no duplicate UIDs exist
+SRC-GRP-001:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.2.6
+  title: Ensure no duplicate GIDs exist
+SRC-FW-001:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 4.1.3
+  title: Ensure ufw incoming default is configured
+SRC-FS-001:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.12
+  title: Ensure no files or directories without an owner and a group exist
+SRC-SSH-003:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.9
+  title: Ensure sshd DisableForwarding is enabled
+SRC-SSH-004:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.10
+  title: Ensure sshd GSSAPIAuthentication is disabled
+SRC-SSH-005:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.11
+  title: Ensure sshd HostbasedAuthentication is disabled
+SRC-SSH-006:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.12
+  title: Ensure sshd IgnoreRhosts is enabled
+SRC-SSH-007:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.21
+  title: Ensure sshd PermitEmptyPasswords is disabled
+SRC-SSH-008:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.23
+  title: Ensure sshd PermitUserEnvironment is disabled
+SRC-SSH-009:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.24
+  title: Ensure sshd UsePAM is enabled
+SRC-SSH-010:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.5
+  title: Ensure sshd access is configured
+SRC-SSH-011:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.6
+  title: Ensure sshd Banner is configured
+SRC-SSH-012:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.8
+  title: Ensure sshd ClientAliveInterval and ClientAliveCountMax are configured
+SRC-SSH-013:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.15
+  title: Ensure sshd LoginGraceTime is configured
+SRC-SSH-014:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.16
+  title: Ensure sshd LogLevel is configured
+SRC-USR-002:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.4.1.1
+  title: Ensure password expiration is configured
+SRC-USR-003:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.4.1.2
+  title: Ensure minimum password days is configured
+SRC-USR-004:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.4.1.3
+  title: Ensure password expiration warning days is configured
+SRC-USR-005:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.4.1.5
+  title: Ensure inactive password lock is configured
+SRC-FW-002:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 4.1.4
+  title: Ensure ufw outgoing default is configured
+SRC-FW-003:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 4.1.1
+  title: Ensure ufw is installed
+SRC-FW-004:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 4.1.2
+  title: Ensure ufw service is configured
+SRC-FW-005:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 4.1.5
+  title: Ensure ufw routed default is configured
+SRC-FS-002:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.1
+  title: Ensure access to /etc/passwd is configured
+SRC-FS-003:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.3
+  title: Ensure access to /etc/group is configured
+SRC-FS-004:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.5
+  title: Ensure access to /etc/shadow is configured
+SRC-FS-005:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.7
+  title: Ensure access to /etc/gshadow is configured
+SRC-FS-006:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.9
+  title: Ensure access to /etc/shells is configured
+SRC-FS-007:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.10
+  title: Ensure access to /etc/security/opasswd is configured
+SRC-FS-008:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.11
+  title: Ensure world writable files and directories are secured
+SRC-FS-009:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 7.1.13
+  title: Ensure SUID and SGID files are reviewed
+SRC-FS-010:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.1
+  title: Ensure access to /etc/ssh/sshd_config is configured
+SRC-FS-011:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.1.2
+  title: Ensure access to /etc/ssh/sshd_config.d/ directory is configured
+SRC-FS-012:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 5.4.3.3
+  title: Ensure default user umask is configured
+SRC-FS-013:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 1.1.2.1.2
+  title: Ensure nodev option set on /tmp partition
+SRC-FS-014:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 1.1.2.1.3
+  title: Ensure nosuid option set on /tmp partition
+SRC-FS-015:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 1.1.2.1.4
+  title: Ensure noexec option set on /tmp partition
+SRC-SVC-001:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 2.1.19
+  title: Ensure web server services are not in use
+SRC-SVC-002:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 2.1.23
+  title: Ensure only approved services are listening on a network interface
+SRC-SVC-003:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 2.1.6
+  title: Ensure ftp server services are not in use
+SRC-SVC-004:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 2.1.14
+  title: Ensure samba file server services are not in use
+SRC-SVC-005:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 2.1.16
+  title: Ensure telnet server services are not in use
+SRC-SVC-006:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 2.1.17
+  title: Ensure tftp server services are not in use
+SRC-SVC-007:
+  document: CIS Ubuntu Linux 26.04 LTS Benchmark
+  version: 1.0.0
+  recommendation: 2.1.22
+  title: Ensure mail transfer agents are configured for local-only mode

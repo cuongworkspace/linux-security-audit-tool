@@ -1,0 +1,88 @@
+# Rule Registry V1 Revised - one recommendation per rule.
+# evidence_requirements: independent field checks, resolved for each needed branch.
+# any: a PASS branch is sufficient; FAIL + ERROR_EVIDENCE remains ERROR_EVIDENCE.
+# all: all children must have usable evidence; see DESIGN_V1_REVISED.md.
+# Fields are logical evidence keys, not a mapping to the current collector JSON.
+- id: FW-001
+  title: Ensure ufw incoming default is configured
+  evidence_requirements:
+    firewall.ufw.default_incoming_policy:
+      as: string
+  security_conditions:
+    all:
+      - field: firewall.ufw.default_incoming_policy
+        operator: in
+        expected:
+          - deny
+          - reject
+  reference: SRC-FW-001
+- id: FW-002
+  title: Ensure ufw is installed
+  evidence_requirements:
+    firewall.ufw.package_installed:
+      as: boolean
+  security_conditions:
+    all:
+      - field: firewall.ufw.package_installed
+        operator: eq
+        expected: true
+  reference: SRC-FW-003
+- id: FW-003
+  title: Ensure ufw service is configured
+  evidence_requirements:
+    firewall.ufw.unit_enabled_state:
+      as: string
+    firewall.ufw.unit_active_state:
+      as: string
+    firewall.ufw.status:
+      as: string
+  security_conditions:
+    all:
+      - field: firewall.ufw.unit_enabled_state
+        operator: eq
+        expected: enabled
+      - field: firewall.ufw.unit_active_state
+        operator: eq
+        expected: active
+      - field: firewall.ufw.status
+        operator: eq
+        expected: active
+  reference: SRC-FW-004
+- id: FW-004
+  title: Ensure ufw outgoing default is configured
+  evidence_requirements:
+    firewall.ufw.default_outgoing_policy:
+      as: string
+  security_conditions:
+    all:
+      - field: firewall.ufw.default_outgoing_policy
+        operator: in
+        expected:
+          - deny
+          - reject
+  reference: SRC-FW-002
+- id: FW-005
+  title: Ensure ufw routed default is configured
+  evidence_requirements:
+    firewall.ufw.default_routed_policy:
+      as: string
+    firewall.ipv4_forwarding_enabled:
+      as: boolean
+    firewall.ufw.persistent_routed_default:
+      as: string
+  security_conditions:
+    any:
+      - field: firewall.ufw.default_routed_policy
+        operator: eq
+        expected: deny
+      - all:
+          - field: firewall.ufw.default_routed_policy
+            operator: eq
+            expected: disabled
+          - field: firewall.ipv4_forwarding_enabled
+            operator: eq
+            expected: false
+          - field: firewall.ufw.persistent_routed_default
+            operator: eq
+            expected: deny
+  reference: SRC-FW-005
