@@ -1,0 +1,12 @@
+SRC-GRP-001:
+  recommendation: Give each group a unique numeric ID so permissions apply to the intended group.
+SRC-USR-001:
+  recommendation: Give each account a unique user ID so file ownership and activity can be traced to the right account.
+SRC-USR-002:
+  recommendation: Set a maximum password age that follows your approved policy. Review existing accounts as well as defaults.
+SRC-USR-003:
+  recommendation: Set the minimum time between password changes according to your account policy.
+SRC-USR-004:
+  recommendation: Warn users before their passwords expire. Use the warning period in your password policy.
+SRC-USR-005:
+  recommendation: Set how long an account may stay active after its password expires. Check this setting for each account that uses a password.

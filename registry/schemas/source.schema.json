@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Source Registry V1 Revised grammar",
+  "title": "Source Registry schema",
   "type": "object",
   "minProperties": 1,
   "propertyNames": {

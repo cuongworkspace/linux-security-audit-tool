@@ -36,3 +36,8 @@ htmlcov/
 # Operating system
 Thumbs.db
 .DS_Store
+
+/docs/
+/reports/
+/private/
+/MANIFEST_SHA256.csv

@@ -1,5 +1,3 @@
-# Titles verified against the supplied CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0.
-# Four properties per source; no profiles, page, or file. Existing source IDs preserved.
 SRC-SSH-001:
   document: CIS Ubuntu Linux 26.04 LTS Benchmark
   version: 1.0.0

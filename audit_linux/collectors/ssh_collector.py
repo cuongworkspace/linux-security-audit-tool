@@ -9,11 +9,12 @@ from audit_linux.common.command_ids import SSH_BANNER_CONTENT, SSH_BANNER_STAT, 
 DEFAULT_SSHD = "/usr/sbin/sshd"
 
 
-def _run(args, errors, timeout, *, env=None, stdin=None):
+def _run(args, errors, timeout, *, stdin=None):
     """Keep completed commands intact and record execution failures."""
     try:
         result = subprocess.run(
-            args, capture_output=True, check=False, timeout=timeout, env=env, stdin=stdin
+            args, capture_output=True, check=False, timeout=timeout, stdin=stdin,
+            env={**os.environ, "LC_ALL": "C", "LANGUAGE": "C"},
         )
     except (subprocess.TimeoutExpired, OSError) as exc:
         errors.append(f"{args[0]}: {exc}")
@@ -52,7 +53,6 @@ def collect_ssh(*, sshd=DEFAULT_SSHD, config=None, context=None, timeout=30):
     raw = {"status": "partial", "data": data, "error": errors}
     res_stat = _run(
         ["stat", "-L", "-c", "%d %i %F", "--", banner], errors, timeout,
-        env={**os.environ, "LC_ALL": "C"},
     )
     data[SSH_BANNER_STAT] = res_stat
     if res_stat is None or res_stat.returncode != 0:

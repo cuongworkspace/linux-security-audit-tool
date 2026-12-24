@@ -1,8 +1,3 @@
-# Rule Registry V1 Revised - one recommendation per rule.
-# evidence_requirements: independent field checks, resolved for each needed branch.
-# any: a PASS branch is sufficient; FAIL + ERROR_EVIDENCE remains ERROR_EVIDENCE.
-# all: all children must have usable evidence; see DESIGN_V1_REVISED.md.
-# Fields are logical evidence keys, not a mapping to the current collector JSON.
 - id: SVC-001
   title: Ensure web server services are not in use
   evidence_requirements:

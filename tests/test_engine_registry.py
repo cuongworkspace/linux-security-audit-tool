@@ -103,7 +103,7 @@ class RegistryTests(unittest.TestCase):
             actual.append((rid, row["field_name"]))
         self.assertCountEqual(actual, pairs)
         self.assertCountEqual([(rid, row["official_evidence_key"])
-                               for row in records("docs/evidence_mapping.csv")
+                               for row in records("parameters/evidence_mapping.csv")
                                for rid in row["rule_ids"].split()], pairs)
         self.assertCountEqual([(rid, row["evidence_key"])
                                for row in records("parameters/evidence_requirements.csv")

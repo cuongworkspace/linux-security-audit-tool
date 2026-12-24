@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{SCRIPT_HASH}}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Audit · Results</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header><div class="wrap spread">
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#79ebcf"/><path d="M16 6 25 10v6q0 6-9 10-9-4-9-10v-6z M12 13l3 3-3 3 M17 19h4" fill="none" stroke="#12263c" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    Linux Audit<span>Results</span>
+  </div>
+  <div class="machine"><span id="host"></span><span class="readonly"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Read only</span></div>
+</div></header>
+<main class="wrap">
+  <section class="title spread">
+    <div><h1>Audit results <span id="sample" hidden>Sample data</span></h1><p id="scope"></p></div>
+    <div class="actions">
+      <button id="metadata"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v1"/></svg>Run details</button>
+      <button class="primary" id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export CSV</button>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to explore this offline report or open the accompanying JSON file.</noscript>
+  <div id="notice" hidden></div>
+  <section class="stats">
+    <div class="card overall"><h2>Overall results</h2>
+      <div class="metrics">
+        <div class="ring" id="ring"><div><strong id="rate"></strong>Success rate</div></div>
+        <div class="numbers"><div>Total rules<b id="count"></b></div>
+          <div><i class="dot"></i>Success<b id="passed"></b></div><div><i class="dot red"></i>Fail<b id="failed"></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="card breakdown">
+      <div class="spread"><h2>Results by module</h2><div class="legend"><i class="dot"></i>Success <i class="dot red"></i>Fail</div></div>
+      <div id="mods"></div>
+    </div>
+  </section>
+  <section class="card pipeline">
+    <button id="pipeline" title="Inspect module health and errors">Pipeline <strong id="health"></strong></button>
+    <span id="errorCount"></span><button id="moduleErrors">Module errors <b id="moduleCount"></b> <span>›</span></button>
+    <button id="evidenceErrors">Evidence errors <b id="evidenceCount"></b> <span>›</span></button>
+  </section>
+  <section class="workspace">
+    <div class="card listing">
+      <form class="filters" role="search">
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="q" placeholder="Search rules or CIS sections" aria-label="Search rules or CIS sections">
+        </label>
+        <select id="module" aria-label="Module"><option value="">All modules</option></select>
+        <select id="status" aria-label="Result"><option value="">All results</option><option value="FAIL">Fail</option><option value="SUCCESS">Success</option><option value="issues">With evidence errors</option></select>
+      </form>
+      <div id="head" class="row"><span>Rule ID</span><span>Rule info</span><span>Result</span><span>Diagnostics</span></div>
+      <div id="rows"></div>
+      <div class="spread pager"><span id="total" aria-live="polite"></span><div class="actions"><button id="reset">Reset</button>
+        <button id="prev" class="arrow" aria-label="Previous page">‹</button><button id="next" class="arrow" aria-label="Next page">›</button></div>
+      </div>
+    </div>
+    <aside class="card" id="side" aria-label="Rule details">
+      <div class="spread tabs">
+        <div><button id="info">Rule info</button><button id="diag">Diagnostics</button></div>
+        <div class="actions"><button class="arrow" id="back" aria-label="Previous rule">‹</button><button class="arrow" id="forward" aria-label="Next rule">›</button><button class="arrow" id="close" aria-label="Close rule details">×</button></div>
+      </div>
+      <div id="details"></div>
+    </aside>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="spread"><h2 id="dialogTitle"></h2><button class="arrow" id="dismiss" aria-label="Close dialog">×</button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<script type="application/json" id="payload">{{REPORT}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

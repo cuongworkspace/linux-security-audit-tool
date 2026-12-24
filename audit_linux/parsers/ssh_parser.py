@@ -41,7 +41,7 @@ def parse(raw, errors):
     with state.group("banner.content") as (values, reviews):
         if state.data["ssh.banner_file.exists"] is True:
             kind = output(raw, SSH_BANNER_STAT)
-            # Support the observed device/inode form and the Design 04 type-only form.
+            # Accept a file type with or without a device and inode prefix.
             if kind and re.fullmatch(r"(?:[0-9]+ [0-9]+ )?regular (?:empty )?file", kind.rstrip("\n")):
                 content = output(raw, SSH_BANNER_CONTENT)
                 if content is not None:

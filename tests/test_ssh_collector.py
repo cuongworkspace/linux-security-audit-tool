@@ -103,7 +103,7 @@ class CollectorTests(unittest.TestCase):
             self.assertFalse(kwargs.get("shell"))
             self.assertEqual(kwargs["timeout"], options.get("timeout", 30))
             self.assertEqual(kwargs.get("stdin"), self.fd if key == SSH_BANNER_CONTENT else None)
-            expected_env = dict(os.environ, LC_ALL="C") if key == SSH_BANNER_STAT else None
+            expected_env = dict(os.environ, LC_ALL="C", LANGUAGE="C")
             self.assertEqual(kwargs.get("env"), expected_env)
 
         order = ["run"] * (1 + int(SSH_BANNER_STAT in expected_calls))

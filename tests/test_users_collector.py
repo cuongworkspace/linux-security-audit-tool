@@ -71,7 +71,8 @@ class UsersCollectorTests(unittest.TestCase):
         with patch("audit_linux.collectors.users_collector.subprocess.run", side_effect=list(outcomes.values())) as run:
             raw = collect_users(**options)
         self.assertEqual(run.call_args_list, [
-            call(args, capture_output=True, check=False, timeout=timeout)
+            call(args, capture_output=True, check=False, timeout=timeout,
+                 env=dict(os.environ, LC_ALL='C', LANGUAGE='C'))
             for args in COMMANDS.values()
         ])
         self.assertEqual(set(raw), {"status", "data", "error"})

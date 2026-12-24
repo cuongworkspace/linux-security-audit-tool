@@ -1,0 +1,28 @@
+SRC-SSH-001:
+  recommendation: Keep direct root login over SSH disabled. Administrators should sign in with their own accounts and use approved tools for privileged tasks.
+SRC-SSH-002:
+  recommendation: Allow at most four login attempts per SSH connection.
+SRC-SSH-003:
+  recommendation: Keep SSH forwarding disabled to limit how users can route traffic through the server.
+SRC-SSH-004:
+  recommendation: Keep GSSAPI sign-in disabled on systems that do not need it.
+SRC-SSH-005:
+  recommendation: Disable host-based authentication. Require each user to verify their own identity.
+SRC-SSH-006:
+  recommendation: Set SSH to ignore user trust files such as .rhosts and .shosts.
+SRC-SSH-007:
+  recommendation: Block SSH sign-ins with empty passwords.
+SRC-SSH-008:
+  recommendation: Prevent users from setting environment variables through SSH user files.
+SRC-SSH-009:
+  recommendation: Use PAM so SSH follows the system’s account and session rules.
+SRC-SSH-010:
+  recommendation: Limit SSH access to approved users or groups. Review who can sign in before changing access.
+SRC-SSH-011:
+  recommendation: Show an approved warning before login. Leave out system details such as the OS version.
+SRC-SSH-012:
+  recommendation: Set a check interval and a retry limit so SSH closes connections when clients stop responding.
+SRC-SSH-013:
+  recommendation: Allow 1 to 60 seconds to complete SSH authentication.
+SRC-SSH-014:
+  recommendation: Use INFO or VERBOSE to record SSH sign-in activity.
