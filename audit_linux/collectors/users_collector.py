@@ -1,5 +1,6 @@
 """Collect raw local group, user and password-aging evidence on Linux."""
 
+import os
 import subprocess
 
 from audit_linux.common.command_ids import (
@@ -14,7 +15,10 @@ from audit_linux.common.command_ids import (
 def _run(command_id, args, errors, timeout):
     """Keep completed commands intact and report failures by source ID."""
     try:
-        result = subprocess.run(args, capture_output=True, check=False, timeout=timeout)
+        result = subprocess.run(
+            args, capture_output=True, check=False, timeout=timeout,
+            env={**os.environ, "LC_ALL": "C", "LANGUAGE": "C"},
+        )
     except (subprocess.TimeoutExpired, OSError) as exc:
         errors.append(f"{command_id}: {exc}")
         return None

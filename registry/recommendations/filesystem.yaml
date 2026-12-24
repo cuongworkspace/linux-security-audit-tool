@@ -1,0 +1,30 @@
+SRC-FS-001:
+  recommendation: Check files and folders with missing owners or groups. Assign each one to a valid owner and group after review.
+SRC-FS-002:
+  recommendation: Keep /etc/passwd owned by root. Allow regular users to read it but prevent them from changing it.
+SRC-FS-003:
+  recommendation: Keep /etc/group under root control. Prevent regular users from changing group records.
+SRC-FS-004:
+  recommendation: Limit access to password hashes to root and the authorized shadow group.
+SRC-FS-005:
+  recommendation: Restrict access to protected group data to root and the authorized shadow group.
+SRC-FS-006:
+  recommendation: Allow only root to change the list of valid login shells.
+SRC-FS-007:
+  recommendation: Restrict access to the password history file to root. Protect backup copies as well.
+SRC-FS-008:
+  recommendation: Remove unnecessary write access for everyone. Use the sticky bit on shared directories that must stay writable.
+SRC-FS-009:
+  recommendation: Review each file that can run with its owner’s or group’s privileges. Keep only approved uses of these permissions.
+SRC-FS-010:
+  recommendation: Keep the main SSH server configuration under root control and restrict access to root.
+SRC-FS-011:
+  recommendation: Restrict access to the SSH configuration directory and its settings so only authorized administrators can change them.
+SRC-FS-012:
+  recommendation: Set a default umask that limits access to new files and folders. Check all active shell settings.
+SRC-FS-013:
+  recommendation: Use nodev on the /tmp mount to prevent device files there from being used as devices.
+SRC-FS-014:
+  recommendation: Use nosuid on the /tmp mount to prevent programs there from gaining privileges through SUID or SGID bits.
+SRC-FS-015:
+  recommendation: Use noexec on the /tmp mount to block direct execution of programs stored there.

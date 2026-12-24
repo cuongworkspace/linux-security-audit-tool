@@ -1,11 +1,16 @@
 {
   "sha256": {
-    "registry/rules/filesystem.yaml": "c9b77c32716818d4a2caa22fcd1dc2c58c0574adc009cd801f794fc9137a95a4",
-    "registry/rules/firewall.yaml": "2dbfc52652db0e3c0436cc68642c6cf5a15388442122b5e7a0029d44c7ab8cce",
-    "registry/rules/services.yaml": "0acacda3fec51fba44945cd8550bea222bdb6b8adcc23dab8d78ef1d873df29e",
-    "registry/rules/ssh.yaml": "15d8586b73ca385996c80b9a12e1164c744d9225076da97cb87e1aaa2d3f1329",
-    "registry/rules/users.yaml": "013b8959f6c98c1d41b160482cd6ed520c34ec4d569a68e3fc63661515a3ccbb",
-    "registry/sources.yaml": "a6be78a141a973fe356aea313409e9caa2592e90028e359b30f4c18a2c2cb640"
+    "registry/rules/filesystem.yaml": "99f8242a106db37891a29c704b3d0eb897a37061bf59a1038e500f0918443c0c",
+    "registry/rules/firewall.yaml": "df8a27e45745f45e17f809720581b5d794c9f2c6e5b156db106c84cefd588b37",
+    "registry/rules/services.yaml": "2e108dd35d51361f0c67383b23692731182d90d03d15a9250b1f209b888b3d20",
+    "registry/rules/ssh.yaml": "31f8d3314a220f327a1afb2322b189da6e7d12a142d00efcdc369898ba35c851",
+    "registry/rules/users.yaml": "37423fb7e27103a9d5efbab60f9730449aa744a93d28ce04d8a918b5bfa8cd2e",
+    "registry/sources.yaml": "4aec721126ebc9fc5e0e0717d28543effedfbd3bdc7bd9843a8b36954d2ce6cc",
+    "registry/recommendations/filesystem.yaml": "93590d2c2ed494185f5e497c147255cce98a733f6510ab66f12a16c99f0a4ea3",
+    "registry/recommendations/firewall.yaml": "79902d59e21d7ecf879944349ef5cf2b4caeb40976c6a0cf2227d11326259335",
+    "registry/recommendations/services.yaml": "21396f0aa71217d1eb231163896988a325e303a23ec0dd502df087918b24d85c",
+    "registry/recommendations/ssh.yaml": "8e38905ca0e5a86602103b47ae726613cab5620e17de1506bbe8cbd6b0387293",
+    "registry/recommendations/users.yaml": "fc8828596dd8fabe1ed1e03bb51bf871958b1ede26c99350b84bc34719065239"
   },
   "rules": {
     "FS-001": [

@@ -7,7 +7,7 @@ from audit_linux.common.command_ids import (
     FS_FIND_WW_DIR, FS_FIND_WW_FILE, FS_INCLUDE_LINES, FS_MOUNT_OPTIONS,
     FS_SCAN_MOUNTS, FS_STAT,
 )
-from .extraction import Extraction, absent, consensus, output, result
+from .extraction import Extraction, absent, consensus, output, result, review
 
 MAIN = "/etc/ssh/sshd_config"
 DROPINS = "/etc/ssh/sshd_config.d"
@@ -114,13 +114,13 @@ def scan(raw, state):
             records = [metadata(raw, p)[1] for p in paths]
             if all(r is not None for r in records):
                 projections(v, "filesystem.world_writable.directories", records, ["mode"])
-    with state.group("suid_sgid") as (v, _):
+    with state.group("suid_sgid") as (v, requests):
         paths = paths_for(raw, FS_FIND_SUID_SGID, scan_targets(rows, True))
-        if paths == []:
-            v["filesystem.suid_sgid.review_items[*].decision"] = []
-        elif paths is not None:
-            # No stable identity or integrity evidence for binding a human decision.
-            v["filesystem.suid_sgid.review_items[*].decision"] = [None for p in paths]
+        if paths is not None:
+            key = "filesystem.suid_sgid.review_items[*].decision"
+            v[key] = [None] * len(paths)
+            if paths:
+                review(v, requests, key, "filesystem.tmp.privileged_files", paths)
 
 
 def ssh_inventory(raw, state):

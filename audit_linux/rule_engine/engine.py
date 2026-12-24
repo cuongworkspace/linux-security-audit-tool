@@ -100,7 +100,7 @@ def _aggregate(errors, module, record):
             not isinstance(entry.get(k), str) for k in ("scope", "exception", "message")
         ):
             raise SnapshotError("Invalid Parser error record")
-        # V1 Parser emits a fixed public message and program-defined scope and class.
+        # The parser emits a fixed public message and program-defined scope and class.
         scope, kind = entry["scope"], entry["exception"]
         errors["parser"].append({
             "module": module,
@@ -111,7 +111,7 @@ def _aggregate(errors, module, record):
         })
 
 
-def run_rule_engine(snapshot, rules=None):
+def run_rule_engine(snapshot, rules=None, *, on_evaluated=None):
     """Evaluate the selected rule files. Without rules, use the modules present in snapshot."""
     results = {}
     errors = {"collector": [], "parser": [], "evidence": []}
@@ -130,12 +130,15 @@ def run_rule_engine(snapshot, rules=None):
             results[module] = []
             for rule in declarations:
                 stage, rule_id = "rule", rule["id"]
-                ok = False
+                ok, valid = False, {}
                 if status != "error":
                     stage = "evidence"
                     valid = check_evidence(module, rule, data, errors["evidence"])
                     stage = "conditions"
                     ok = evaluate(rule["security_conditions"], valid)
+                if on_evaluated is not None:
+                    stage = "report-conditions"
+                    on_evaluated(module, rule, valid)
                 stage = "result"
                 results[module].append({"id": rule_id, "status": "SUCCESS" if ok else "FAIL",
                                         "reference": rule["reference"]})

@@ -1,0 +1,10 @@
+SRC-FW-001:
+  recommendation: Set UFW to deny or reject incoming traffic by default. Check that approved management connections are allowed first.
+SRC-FW-002:
+  recommendation: Allow required outgoing connections explicitly before setting UFW to deny or reject other outgoing traffic.
+SRC-FW-003:
+  recommendation: Make sure UFW is installed for this firewall profile. Check for an existing firewall manager before making changes.
+SRC-FW-004:
+  recommendation: Keep UFW enabled at startup and active. Confirm that your access rules allow required connections first.
+SRC-FW-005:
+  recommendation: Set UFW to deny forwarded traffic by default. Allow only routes that the system needs.

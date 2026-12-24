@@ -1,6 +1,6 @@
 benchmark: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0
 reading_guide:
-  field_name: Đường dẫn tương đối từ facts của snapshot.json. Với [*], data_type và example mô tả một phần tử được chiếu. Với data_type = array, example là cả mảng.
+  field_name: Khóa nguyên văn trong data của từng module. Với [*], data_type và example mô tả một phần tử được chiếu. Với data_type = array, example là cả mảng.
   data_type: Kiểu JSON do Parser ghi. as mặc định bằng data_type. Với SSH, giữ chuỗi của sshd -T. Khi as = integer, Evidence Check chấp nhận số nguyên hoặc chuỗi thập phân
     ASCII khớp -?[0-9]+, loại trừ boolean.
   example: Giá trị minh họa do thiết kế hoặc lấy từ ví dụ CIS. Ví dụ của chính sách và review không phải phê duyệt thực tế.
@@ -8,8 +8,7 @@ reading_guide:
   condition_group: Với group phẳng, kết hợp các phép kiểm của tất cả trường theo all/any. Khi có condition_tree, dùng đúng cây đó để biết điều kiện nào thuộc nhánh nào.
   operator_bits: mode_subset_of coi các bit 1 của mode quan sát là một tập con của mask. bits_all_set yêu cầu có đủ bit của mask. Cả hai dùng số bát phân.
   operator_ip: is_loopback xét IPv4 127.0.0.0/8, IPv6 ::1 và IP gốc của IPv4-mapped IPv6. Wildcard IPv4/IPv6 là địa chỉ ngoài loopback.
-  evidence: Thiếu trường/hồ sơ review, null, lỗi lệnh, sai kiểu/định dạng/enum hoặc thiếu phạm vi sinh ERROR_EVIDENCE ở nhánh cần dữ liệu. Quyết định rejected hợp lệ cho FAIL
-    khi so với approved. all cần mọi nhánh có evidence hợp lệ. any có thể PASS ngay khi một nhánh đạt.
+  evidence: Rule trả SUCCESS khi điều kiện đạt, ngược lại trả FAIL. Lỗi bằng chứng được ghi riêng trong errors.evidence. Với all, mọi nhánh phải đạt. Với any, chỉ cần một nhánh đạt.
   arrays: Chỉ ghi [] khi đã xác minh đúng tập và hoàn tất thu thập. Giữ bản ghi ngoài ngưỡng hoặc bị lỗi để chẩn đoán. Với tập rỗng đã xác minh, quantifier = all và unique
     đều đúng.
   source_command: Lệnh chỉ đọc, dự kiến dùng trong Collector. Lệnh ở đầu rule áp dụng cho mọi trường nếu cùng nguồn. null chỉ nguồn policy/review độc lập. Với trường quyết
@@ -45,7 +44,7 @@ modules:
       condition_group: all
       source_command: sshd -T
       match_command_example: sshd -T -C user=sshuser
-      audit_note: V1 cố định ngưỡng 4 theo mục Audit. Bản ghi vẫn lưu được giá trị vượt ngưỡng.
+      audit_note: Rule cố định ngưỡng 4 theo mục Audit. Bản ghi vẫn lưu được giá trị vượt ngưỡng.
       fields:
         - field_name: ssh.maxauthtries
           data_type: string
@@ -517,7 +516,7 @@ modules:
       audit_pdf_page: "994"
       condition_group: all
       source_command: stat -Lc '%a %u %g %G' -- /etc/gshadow
-      audit_note: CIS ghi nhận /etc/gshadow có thể vắng mặt trên một số máy. Rule V1 có điều kiện exists = true.
+      audit_note: CIS ghi nhận /etc/gshadow có thể vắng mặt trên một số máy. Rule có điều kiện exists = true.
       fields:
         - field_name: filesystem.files.gshadow.exists
           data_type: boolean
@@ -741,7 +740,7 @@ modules:
         - "cat < /etc/login.defs"
         - "find -H /etc/profile.d -maxdepth 1 \\( -type f -o -type l \\) -name '*.sh' -print0"
         - "cat < \"$profile_sh\""
-      audit_note: Audit xét cả nhánh shell (/etc/profile, /etc/profile.d/*.sh) và /etc/login.defs. V1 chỉ có một cờ configured chung. Lưu nguồn của từng khai báo để phân biệt
+      audit_note: Audit xét cả nhánh shell (/etc/profile, /etc/profile.d/*.sh) và /etc/login.defs. Snapshot chỉ có một cờ configured chung. Lưu nguồn của từng khai báo để phân biệt
         trường hợp chỉ một nhóm nguồn có cấu hình.
       fields:
         - field_name: filesystem.default_umask.configured
@@ -773,7 +772,7 @@ modules:
           example: ["rw", "nodev", "nosuid", "noexec"]
           items: string
           constraints: [{contains: nodev}]
-          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để PASS.
+          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để SUCCESS.
     - rule_id: FS-014
       reference: SRC-FS-014
       recommendation: "1.1.2.1.3"
@@ -791,7 +790,7 @@ modules:
           example: ["rw", "nodev", "nosuid", "noexec"]
           items: string
           constraints: [{contains: nosuid}]
-          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để PASS.
+          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để SUCCESS.
     - rule_id: FS-015
       reference: SRC-FS-015
       recommendation: "1.1.2.1.4"
@@ -809,7 +808,7 @@ modules:
           example: ["rw", "nodev", "nosuid", "noexec"]
           items: string
           constraints: [{contains: noexec}]
-          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để PASS.
+          source_note: Tách OPTIONS của mount /tmp bằng dấu phẩy, giữ nguyên tên tùy chọn. Nhánh riêng = false đã đủ để SUCCESS.
   firewall:
     - rule_id: FW-001
       reference: SRC-FW-001
@@ -927,7 +926,7 @@ modules:
                   - {field: 'services.nginx.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
                   - {field: 'services.nginx.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
                   - {field: 'services.nginx.units[*].active_state', operator: ne, expected: active, quantifier: all}
-      audit_note: Bộ rule V1 định danh Apache2 và Nginx. CIS cũng nhắc đối chiếu các web server khác theo chính sách tại máy.
+      audit_note: Bộ rule định danh Apache2 và Nginx. CIS cũng nhắc đối chiếu các web server khác theo chính sách tại máy.
       fields:
         - field_name: services.apache2.installed_packages
           data_type: array
@@ -1023,7 +1022,7 @@ modules:
               - {field: 'services.vsftpd.units[*].enabled_state', operator: ne, expected: enabled, quantifier: all}
               - {field: 'services.vsftpd.units[*].enabled_state', operator: ne, expected: enabled-runtime, quantifier: all}
               - {field: 'services.vsftpd.units[*].active_state', operator: ne, expected: active, quantifier: all}
-      audit_note: Phạm vi gói của V1 là vsftpd. CIS cũng nhắc những FTP server khác theo chính sách tại máy.
+      audit_note: Phạm vi gói được kiểm tra là vsftpd. CIS cũng nhắc những FTP server khác theo chính sách tại máy.
       fields:
         - field_name: services.vsftpd.installed_packages
           data_type: array

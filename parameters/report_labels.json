@@ -1,0 +1,190 @@
+{
+  "SRC-FS-001": {
+    "label": "File and directory ownership",
+    "remediation_page": 1006
+  },
+  "SRC-FS-002": {
+    "label": "Access to /etc/passwd",
+    "remediation_page": 981
+  },
+  "SRC-FS-003": {
+    "label": "Access to /etc/group",
+    "remediation_page": 985
+  },
+  "SRC-FS-004": {
+    "label": "Access to /etc/shadow",
+    "remediation_page": 989
+  },
+  "SRC-FS-005": {
+    "label": "Access to /etc/gshadow",
+    "remediation_page": 993
+  },
+  "SRC-FS-006": {
+    "label": "Access to /etc/shells",
+    "remediation_page": 997
+  },
+  "SRC-FS-007": {
+    "label": "Password history file",
+    "remediation_page": 999
+  },
+  "SRC-FS-008": {
+    "label": "World-writable paths",
+    "remediation_page": 1002
+  },
+  "SRC-FS-009": {
+    "label": "SUID and SGID files",
+    "remediation_page": 1009
+  },
+  "SRC-FS-010": {
+    "label": "SSH server configuration",
+    "remediation_page": 559
+  },
+  "SRC-FS-011": {
+    "label": "SSH configuration directory",
+    "remediation_page": 562
+  },
+  "SRC-FS-012": {
+    "label": "Default user umask",
+    "remediation_page": 758
+  },
+  "SRC-FS-013": {
+    "label": "Device files in /tmp",
+    "remediation_page": 67
+  },
+  "SRC-FS-014": {
+    "label": "Special privileges in /tmp",
+    "remediation_page": 69
+  },
+  "SRC-FS-015": {
+    "label": "Program execution in /tmp",
+    "remediation_page": 71
+  },
+  "SRC-FW-001": {
+    "label": "Incoming traffic policy",
+    "remediation_page": 550
+  },
+  "SRC-FW-002": {
+    "label": "Outgoing traffic policy",
+    "remediation_page": 552
+  },
+  "SRC-FW-003": {
+    "label": "UFW installation",
+    "remediation_page": 545
+  },
+  "SRC-FW-004": {
+    "label": "UFW service status",
+    "remediation_page": 548
+  },
+  "SRC-FW-005": {
+    "label": "Routed traffic policy",
+    "remediation_page": 554
+  },
+  "SRC-GRP-001": {
+    "label": "Unique group IDs",
+    "remediation_page": 1023
+  },
+  "SRC-SSH-001": {
+    "label": "Root login over SSH",
+    "remediation_page": 610
+  },
+  "SRC-SSH-002": {
+    "label": "SSH login attempts",
+    "remediation_page": 602
+  },
+  "SRC-SSH-003": {
+    "label": "SSH forwarding",
+    "remediation_page": 582
+  },
+  "SRC-SSH-004": {
+    "label": "GSSAPI authentication",
+    "remediation_page": 583
+  },
+  "SRC-SSH-005": {
+    "label": "Host-based authentication",
+    "remediation_page": 585
+  },
+  "SRC-SSH-006": {
+    "label": "Trust in .rhosts files",
+    "remediation_page": 587
+  },
+  "SRC-SSH-007": {
+    "label": "Empty SSH passwords",
+    "remediation_page": 608
+  },
+  "SRC-SSH-008": {
+    "label": "User environment settings",
+    "remediation_page": 612
+  },
+  "SRC-SSH-009": {
+    "label": "PAM for SSH",
+    "remediation_page": 614
+  },
+  "SRC-SSH-010": {
+    "label": "SSH access rules",
+    "remediation_page": 571
+  },
+  "SRC-SSH-011": {
+    "label": "SSH login banner",
+    "remediation_page": 574
+  },
+  "SRC-SSH-012": {
+    "label": "SSH client timeouts",
+    "remediation_page": 579
+  },
+  "SRC-SSH-013": {
+    "label": "SSH login time limit",
+    "remediation_page": 595
+  },
+  "SRC-SSH-014": {
+    "label": "SSH log level",
+    "remediation_page": 597
+  },
+  "SRC-SVC-001": {
+    "label": "Web server services",
+    "remediation_page": 324
+  },
+  "SRC-SVC-002": {
+    "label": "Listening network services",
+    "remediation_page": 334
+  },
+  "SRC-SVC-003": {
+    "label": "FTP server",
+    "remediation_page": 293
+  },
+  "SRC-SVC-004": {
+    "label": "Samba file sharing",
+    "remediation_page": 313
+  },
+  "SRC-SVC-005": {
+    "label": "Telnet server",
+    "remediation_page": 318
+  },
+  "SRC-SVC-006": {
+    "label": "TFTP server",
+    "remediation_page": 320
+  },
+  "SRC-SVC-007": {
+    "label": "Mail server exposure",
+    "remediation_page": 331
+  },
+  "SRC-USR-001": {
+    "label": "Unique user IDs",
+    "remediation_page": 1021
+  },
+  "SRC-USR-002": {
+    "label": "Password expiration",
+    "remediation_page": 715
+  },
+  "SRC-USR-003": {
+    "label": "Minimum password age",
+    "remediation_page": 718
+  },
+  "SRC-USR-004": {
+    "label": "Password expiry warning",
+    "remediation_page": 721
+  },
+  "SRC-USR-005": {
+    "label": "Inactive account lock",
+    "remediation_page": 725
+  }
+}

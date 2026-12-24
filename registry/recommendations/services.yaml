@@ -1,0 +1,14 @@
+SRC-SVC-001:
+  recommendation: Keep Apache and Nginx only when this host needs an approved web service. Review package dependencies first.
+SRC-SVC-002:
+  recommendation: Review each listening service and its network address. Keep only services approved for this host.
+SRC-SVC-003:
+  recommendation: Keep the FTP server off unless it is approved. Check dependencies before removing the package.
+SRC-SVC-004:
+  recommendation: Keep Samba off unless this host has an approved file-sharing role.
+SRC-SVC-005:
+  recommendation: Keep the Telnet server off. Use an approved encrypted service for remote access.
+SRC-SVC-006:
+  recommendation: Keep the TFTP server off unless it is needed for an approved task.
+SRC-SVC-007:
+  recommendation: Limit the mail service to local connections unless the host is approved to receive mail from the network.

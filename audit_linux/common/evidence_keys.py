@@ -1,4 +1,4 @@
-"""Official literal evidence keys. Generated at design time, never loaded from YAML at runtime."""
+"""Literal snapshot keys accepted by each module."""
 
 KEYS = {
     "ssh": (

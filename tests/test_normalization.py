@@ -95,7 +95,7 @@ class Contract(unittest.TestCase):
             got = snapshot()
             stream = io.StringIO()
             with redirect_stdout(stream):
-                self.assertEqual(cli.main(["all"]), 1)
+                self.assertEqual(cli.main(["--snapshot", "all"]), 1)
             self.assertEqual(json.loads(stream.getvalue()),got)
         self.assertEqual(list(got), list(KEYS))
         self.assertEqual(got["ssh"]["status"],"error")
@@ -366,7 +366,8 @@ class AdditionalCases(unittest.TestCase):
               "find_suid_sgid:/":cp("/a\0/b\0")}
         cb=Mock(return_value="approved")
         key="filesystem.suid_sgid.review_items[*].decision"
-        self.assertEqual(block("filesystem",data,reviewer=cb)["data"][key],[None,None])
+        with patch("audit_linux.admin_review._file_identity", return_value=None):
+            self.assertEqual(block("filesystem",data,reviewer=cb)["data"][key],[None,None])
         cb.assert_not_called()
         data["find_suid_sgid:/"]=cp("")
         self.assertEqual(block("filesystem",data)["data"][key],[])

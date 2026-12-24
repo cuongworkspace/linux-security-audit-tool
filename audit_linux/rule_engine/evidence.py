@@ -1,4 +1,4 @@
-"""Per-rule evidence checks for the literal keys published by Final Snapshot V1."""
+"""Per-rule evidence checks for the literal keys published by Final Snapshot."""
 import re
 from dataclasses import asdict, dataclass
 from ipaddress import ip_address
@@ -37,7 +37,7 @@ def _ip(value):
     return True
 
 
-# None cannot be a successful conversion for any type in the V1 schema.
+# None cannot be a successful conversion for any type in the schema.
 TYPE_CONVERTERS = {
     "string": lambda value: value if type(value) is str else None,
     "integer": _integer,
@@ -167,7 +167,7 @@ def check_evidence(module, rule, data, errors):
         if code:
             report(field, code, message)
         elif type(value) is list and not value and field not in KEYS.get(module, ()):
-            # Only documented V1 fields have the Pipeline's verified-empty contract.
+            # Only documented fields have the Pipeline's verified-empty contract.
             report(field, "INCOMPLETE_SCOPE", "No empty-inventory contract for this field.")
         else:
             valid[field] = value

@@ -239,7 +239,8 @@ class MainTests(unittest.TestCase):
                 self.assertEqual(set(out["results"]) - set(KEYS), set())
 
     def test_custom_flags_and_ssh_options(self):
-        with patch.object(main, "up_module", {"users": False, "ssh": True}), \
+        with patch("sys.stdin.isatty", return_value=True), \
+             patch.object(main, "up_module", {"users": False, "ssh": True}), \
              patch("main.snapshot", return_value={"ssh": block()}) as run:
             code, _, _ = invoke("--assess", "--timeout", "4", "--context", "user=test",
                                 "--config", "demo", "--sshd", "/test/sshd", "--review")
@@ -255,10 +256,10 @@ class MainTests(unittest.TestCase):
             self.assertEqual(err.exception.code, 2)
             collect.assert_not_called()
 
-    def test_legacy_snapshot_is_unchanged(self):
+    def test_explicit_snapshot_is_unchanged(self):
         snap = {"firewall": block("partial", collectors=["packages: exit 1"])}
         with patch("main.snapshot", return_value=snap), patch(API + "load_rules") as load:
-            code, text, err = invoke("firewall")
+            code, text, err = invoke("--snapshot", "firewall")
         self.assertEqual((code, json.loads(text), err), (2, snap, ""))
         load.assert_not_called()
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Rule Registry V1 Revised grammar",
+  "title": "Rule Registry schema",
   "description": "Rule definitions only. Cross-field/operator contracts, source identity and uniqueness require semantic validation.",
   "type": "array",
   "items": {

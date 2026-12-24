@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux audit report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "metadata",
+    "summary",
+    "results",
+    "errors"
+  ],
+  "properties": {
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "results": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "ssh",
+          "users",
+          "filesystem",
+          "firewall",
+          "services"
+        ]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "errors": {
+      "$ref": "#/$defs/errors"
+    }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "os_version",
+        "os_name",
+        "kernel",
+        "architecture",
+        "hostname",
+        "started_at",
+        "finished_at",
+        "duration_seconds",
+        "modules",
+        "batch",
+        "manual_review",
+        "command_timeout_seconds",
+        "custom_ssh_config",
+        "custom_ssh_context"
+      ],
+      "properties": {
+        "os": {
+          "type": "string"
+        },
+        "os_version": {
+          "type": "string"
+        },
+        "os_name": {
+          "type": "string"
+        },
+        "kernel": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "finished_at": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "batch": {
+          "type": "boolean"
+        },
+        "manual_review": {
+          "type": "boolean"
+        },
+        "command_timeout_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "custom_ssh_config": {
+          "type": "boolean"
+        },
+        "custom_ssh_context": {
+          "type": "boolean"
+        },
+        "sample": {
+          "type": "boolean"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "success",
+        "fail",
+        "success_rate",
+        "pipeline_status",
+        "error_count",
+        "error_counts",
+        "modules"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "success": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "success_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pipeline_status": {
+          "enum": [
+            "success",
+            "partial",
+            "error"
+          ]
+        },
+        "error_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collector",
+            "parser",
+            "evidence"
+          ],
+          "properties": {
+            "collector": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "parser": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "evidence": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "modules": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "ssh",
+              "users",
+              "filesystem",
+              "firewall",
+              "services"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/counts"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "success",
+        "fail",
+        "success_rate",
+        "pipeline_status",
+        "error_count",
+        "error_counts"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "success": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "success_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pipeline_status": {
+          "enum": [
+            "success",
+            "partial",
+            "error"
+          ]
+        },
+        "error_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collector",
+            "parser",
+            "evidence"
+          ],
+          "properties": {
+            "collector": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "parser": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "evidence": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "reference",
+        "title",
+        "name",
+        "recommendation",
+        "source",
+        "condition_tree",
+        "conditions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "SUCCESS",
+            "FAIL"
+          ]
+        },
+        "reference": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "document",
+            "version",
+            "section",
+            "page"
+          ],
+          "properties": {
+            "document": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "section": {
+              "type": "string"
+            },
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "condition_tree": {
+          "$ref": "#/$defs/tree"
+        },
+        "conditions": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^C[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    "tree": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^C[1-9][0-9]*$"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tree"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tree"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "operator",
+        "expected",
+        "actual",
+        "actual_state",
+        "matched"
+      ],
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "expected": {},
+        "actual": {},
+        "actual_state": {
+          "enum": [
+            "VALUE",
+            "MISSING",
+            "NULL",
+            "INVALID",
+            "REDACTED"
+          ]
+        },
+        "matched": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "quantifier": {
+          "const": "all"
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "actual_state": {
+                "const": "VALUE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "actual": {
+                "type": [
+                  "array",
+                  "integer",
+                  "string",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "actual": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "errors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collector",
+        "parser",
+        "evidence"
+      ],
+      "properties": {
+        "collector": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "message"
+            ],
+            "properties": {
+              "module": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "parser": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "scope",
+              "message",
+              "exception"
+            ],
+            "properties": {
+              "module": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "exception": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "rule_id",
+              "field",
+              "code",
+              "actual",
+              "expected_type",
+              "message"
+            ],
+            "properties": {
+              "module": {
+                "type": "string"
+              },
+              "rule_id": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "actual": {
+                "type": "string"
+              },
+              "expected_type": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
